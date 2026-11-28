@@ -21,7 +21,7 @@ const STATIC_ROUTES: StaticRouteSeoConfig[] = [
     title: 'Register for Pass · AWS re:Invent Watch & Build Party Dhule 2026',
     itemName: 'Register for Free Pass · AWS re:Invent Dhule 2026',
     description:
-      'Register for a free verified community pass for AWS re:Invent Watch & Build Party Dhule 2026. Free entry includes keynote screenings, Kubernetes masterclass, buffet lunch, and official AWS swag at Hotel Anand Regency Riverfront on 04 December 2026.',
+      'Register for a free verified community pass for AWS re:Invent Watch & Build Party Dhule 2026. Free entry includes keynote screenings, Multi-Agent AI workflows session on AWS, buffet lunch, and official AWS swag at Hotel Anand Regency Riverfront on 04 December 2026.',
     breadcrumbName: 'Register for Free Pass',
     noscriptHtml: `<article id="seo-crawl-shell" style="max-width: 900px; margin: 0 auto; padding: 40px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #F3F4F6;">
         <header>

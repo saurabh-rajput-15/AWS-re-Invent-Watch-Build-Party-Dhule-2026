@@ -79,12 +79,12 @@ export const AGENDA_SESSIONS: AgendaSession[] = [
   {
     id: 'tech-talk',
     time: '11:30 AM – 12:30 PM',
-    title: 'Deconstructing the Announcements: Architecture Deep-Dive',
+    title: 'From Single Agent to Multi-Agent Systems: Designing Collaborative AI Workflows on AWS',
     category: 'workshop',
-    categoryLabel: 'Technical Breakdown',
+    categoryLabel: 'Technical Session',
     speaker: 'Abhishek Maurya',
     speakerRole: 'Senior Cloud Engineer, Orange Business India | AWS Community Builder | CKA',
-    description: 'Practical translation of the morning announcements: How student builders can immediately leverage Bedrock, AWS Lambda functions, and Q Developer in academic and production projects.',
+    description: 'In this session, we explore how to move from a single-agent architecture to collaborative multi-agent workflows where specialists with clear roles, scoped context, and dedicated tools work together under a supervisor/orchestrator. We cover core collaboration patterns (sequential pipelines, parallel execution, and intent routing), context and local-vs.-shared state management, graceful failure recovery (retries, fallbacks, partial results, and human review), observability, least-privilege security, and cost/latency trade-offs.',
     location: '2nd Floor · Symphony Hall',
     prerequisites: ['AWS Free Tier Account', 'Curiosity for Cloud Architecture'],
     accentColor: '#05E08A'
@@ -147,9 +147,9 @@ export const SPEAKERS: Speaker[] = [
     role: 'Senior Cloud Engineer',
     organization: 'Orange Business India',
     bio: 'Senior Cloud Engineer specializing in enterprise Kubernetes infrastructure, cloud-native deployments, and container orchestration. AWS Community Builder and Certified Kubernetes Administrator (CKA).',
-    topic: 'Architecting Enterprise Kubernetes & Cloud Workloads on AWS',
+    topic: 'From Single Agent to Multi-Agent Systems: Designing Collaborative AI Workflows on AWS',
     avatarSeed: 'Abhishek',
-    tags: ['AWS Community Builder', 'CKA', 'Senior Cloud Engineer', 'Kubernetes'],
+    tags: ['AWS Community Builder', 'Multi-Agent AI', 'Senior Cloud Engineer', 'CKA'],
     linkedin: 'https://www.linkedin.com/in/abhitnc/',
     accent: '#3FB1FF',
     image: '/speakers/Abhishek-Maurya.jpeg'
@@ -208,7 +208,7 @@ export const FAQS: FAQItem[] = [
   {
     id: 'faq-8',
     question: 'Should I bring my laptop to the event?',
-    answer: 'Your laptop is welcome, but it is not mandatory! It can be useful during the Kubernetes masterclass and for taking notes. However, keynote screening, networking, and interactive quizzes can all be enjoyed without one. Please note that event Wi-Fi will be available, but charging points will NOT be provided. Make sure your devices are fully charged before arriving!'
+    answer: 'Your laptop is welcome, but it is not mandatory! It can be useful during the multi-agent AI architecture session and for taking notes. However, keynote screening, networking, and interactive quizzes can all be enjoyed without one. Please note that event Wi-Fi will be available, but charging points will NOT be provided. Make sure your devices are fully charged before arriving!'
   },
   {
     id: 'faq-9',

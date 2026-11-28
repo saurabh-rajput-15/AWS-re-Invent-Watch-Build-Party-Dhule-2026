@@ -256,14 +256,14 @@ export default function App() {
         applyIndexableSeo(
           `${BASE}/`,
           "AWS re:Invent Dhule 2026 | Watch & Build Party · AWS Student Builder Group",
-          "AWS re:Invent Dhule 2026: Official Watch & Build Party in Dhule, Maharashtra on Friday, 04 December 2026 at Hotel Anand Regency Riverfront. Free registration, keynote screenings, enterprise Kubernetes masterclass by Abhishek Maurya, live Kahoot battles, lunch, and official AWS swags.",
+          "AWS re:Invent Dhule 2026: Official Watch & Build Party in Dhule, Maharashtra on Friday, 04 December 2026 at Hotel Anand Regency Riverfront. Free registration, keynote screenings, Multi-Agent Systems on AWS session by Abhishek Maurya, live Kahoot battles, lunch, and official AWS swags.",
         );
         break;
       case "register":
         applyIndexableSeo(
           `${BASE}/register`,
           "Register for Pass · AWS re:Invent Watch & Build Party Dhule 2026",
-          "Register for a free verified community pass for AWS re:Invent Watch & Build Party Dhule 2026. Free entry includes keynote screenings, Kubernetes masterclass, buffet lunch, and official AWS swag at Hotel Anand Regency Riverfront on 04 December 2026.",
+          "Register for a free verified community pass for AWS re:Invent Watch & Build Party Dhule 2026. Free entry includes keynote screenings, Multi-Agent AI workflows session on AWS, buffet lunch, and official AWS swag at Hotel Anand Regency Riverfront on 04 December 2026.",
         );
         break;
       case "codeofconduct":

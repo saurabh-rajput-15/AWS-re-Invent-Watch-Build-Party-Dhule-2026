@@ -76,4 +76,5 @@ export interface TeamMember {
   image: string;
   linkedin?: string;
   github?: string;
+  portfolio?: string;
 }

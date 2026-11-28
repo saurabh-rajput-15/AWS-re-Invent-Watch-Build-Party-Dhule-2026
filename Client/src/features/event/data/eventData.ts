@@ -319,7 +319,8 @@ export const CREW: TeamMember[] = [
     description: "Managing IT infrastructure and technical support for all AWS community events and digital initiatives.",
     image: "/team/team-03.png",
     linkedin: "https://www.linkedin.com/in/saurabhrajput15/",
-    github: "https://github.com/saurabh-rajput-15"
+    github: "https://github.com/saurabh-rajput-15",
+    portfolio: "https://saurabhrajput.me/"
   },
   {
     name: "Abdullah Bandukwala",

@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   Linkedin,
   Github,
+  Globe,
   Users,
   ChevronLeft,
   ChevronRight,
@@ -336,29 +337,25 @@ export const Team: React.FC = () => {
                 </div>
 
                 {/* Clean Inline Social Links */}
-                <div className="pt-1 flex items-center gap-5">
-                  {activeMember.linkedin && (
-                    <a
-                      href={activeMember.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 py-1.5 text-xs sm:text-sm font-mono text-slate-300 hover:text-white transition-colors"
-                    >
-                      <Linkedin className="h-4 w-4 text-slate-400" />
-                      <span>LinkedIn</span>
-                    </a>
-                  )}
-                  {activeMember.github && (
-                    <a
-                      href={activeMember.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 py-1.5 text-xs sm:text-sm font-mono text-slate-300 hover:text-white transition-colors"
-                    >
-                      <Github className="h-4 w-4 text-slate-400" />
-                      <span>GitHub</span>
-                    </a>
-                  )}
+                <div className="pt-1 flex flex-wrap items-center gap-5">
+                  {[
+                    { label: 'LinkedIn', href: activeMember.linkedin, Icon: Linkedin },
+                    { label: 'GitHub', href: activeMember.github, Icon: Github },
+                    { label: 'Portfolio', href: activeMember.portfolio, Icon: Globe },
+                  ]
+                    .filter((link): link is { label: string; href: string; Icon: typeof Linkedin } => Boolean(link.href))
+                    .map(({ label, href, Icon }) => (
+                      <a
+                        key={label}
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 py-1.5 text-xs sm:text-sm font-mono text-slate-300 hover:text-white transition-colors"
+                      >
+                        <Icon className="h-4 w-4 text-slate-400" />
+                        <span>{label}</span>
+                      </a>
+                    ))}
                 </div>
               </div>
 

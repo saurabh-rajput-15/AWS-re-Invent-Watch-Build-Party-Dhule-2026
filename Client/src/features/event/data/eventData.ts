@@ -97,8 +97,8 @@ export const AGENDA_SESSIONS: AgendaSession[] = [
     categoryLabel: 'Community & Lunch',
     speaker: 'All Attendees & Mentors',
     speakerRole: 'Peer Networking & Discussions',
-    description: 'Buffet lunch served at Harmony Hall (3rd Floor), Hotel Anand Regency Riverfront. Connect with fellow attendees, discuss the morning keynote releases, and gear up for the afternoon Kahoot battles.',
-    location: '3rd Floor · Harmony Hall',
+    description: 'Buffet lunch served at the Rooftop Restaurant (7th Floor), Hotel Anand Regency Riverfront. Connect with fellow attendees, discuss the morning keynote releases, and gear up for the afternoon Kahoot battles.',
+    location: '7th Floor · Rooftop Restaurant',
     accentColor: '#FF9F1C'
   },
   {
@@ -183,7 +183,7 @@ export const FAQS: FAQItem[] = [
   {
     id: 'faq-3',
     question: 'Will food, refreshments, and lunch be provided?',
-    answer: 'We fuel both brains and builders! Confirmed attendees will enjoy complimentary welcome drinks, delicious snacks, and a full buffet lunch at Harmony Hall (3rd Floor). Great conversations, amazing food, and an even better tech community. Come hungry for knowledge and stay for the experience!'
+    answer: 'We fuel both brains and builders! Confirmed attendees will enjoy complimentary welcome drinks, delicious snacks, and a full buffet lunch at the Rooftop Restaurant (7th Floor). Great conversations, amazing food, and an even better tech community. Come hungry for knowledge and stay for the experience!'
   },
   {
     id: 'faq-4',

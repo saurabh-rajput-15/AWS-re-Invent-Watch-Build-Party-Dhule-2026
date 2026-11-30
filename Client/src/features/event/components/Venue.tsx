@@ -19,7 +19,7 @@ export const Venue: React.FC = () => {
             Hotel Anand Regency <span className="text-aws-blue">Riverfront.</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-            Conveniently situated along the riverfront in Dhule, Maharashtra. Featuring 2 dedicated halls: the main event, keynote screening, tech talks, and Kahoot battles in <strong className="text-white">Symphony Hall (2nd Floor)</strong>, and buffet lunch in <strong className="text-white">Harmony Hall (3rd Floor)</strong>.
+            Conveniently situated along the riverfront in Dhule, Maharashtra. Featuring 2 dedicated halls: the main event, keynote screening, tech talks, and Kahoot battles in <strong className="text-white">Symphony Hall (2nd Floor)</strong>, and buffet lunch at the <strong className="text-white">Rooftop Restaurant (7th Floor)</strong>.
           </p>
         </div>
 
@@ -62,11 +62,11 @@ export const Venue: React.FC = () => {
 
                   <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-aws-orange/10 text-aws-orange border border-aws-orange/30 font-mono text-xs font-bold">
-                      3F
+                      7F
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-white flex items-center gap-2 flex-wrap">
-                        <span>Harmony Hall</span>
+                        <span>Rooftop Restaurant</span>
                         <span className="text-[10px] font-mono px-2 py-0.5 bg-aws-orange/10 text-aws-orange rounded-full border border-aws-orange/30">
                           Buffet Networking
                         </span>
@@ -82,7 +82,7 @@ export const Venue: React.FC = () => {
                 <div className="mt-6 grid grid-cols-2 gap-2.5 text-xs text-slate-300">
                   <div className="flex items-center gap-2 rounded-xl bg-slate-900/60 border border-slate-800/80 px-3 py-2.5">
                     <Coffee className="h-4 w-4 text-aws-green shrink-0" />
-                    <span>Buffet Lunch (3F)</span>
+                    <span>Buffet Lunch (7F)</span>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl bg-slate-900/60 border border-slate-800/80 px-3 py-2.5">
                     <Car className="h-4 w-4 text-aws-purple shrink-0" />

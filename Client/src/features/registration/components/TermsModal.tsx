@@ -82,7 +82,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({ isOpen, onClose, onAccep
               <h3>1. Venue Safety &amp; Property Liability</h3>
             </div>
             <p className="text-slate-300">
-              Attendees must treat the premises of <strong>Hotel Anand Regency Riverfront</strong> (including Symphony Hall 2nd Floor, Harmony Hall 3rd Floor, elevators, restrooms, electrical fixtures, projection screens, audio-visual gear, and furniture) with utmost care.
+              Attendees must treat the premises of <strong>Hotel Anand Regency Riverfront</strong> (including Symphony Hall 2nd Floor, Rooftop Restaurant 7th Floor, elevators, restrooms, electrical fixtures, projection screens, audio-visual gear, and furniture) with utmost care.
             </p>
             <ul className="list-disc pl-5 space-y-1 text-slate-400 text-xs">
               <li>

@@ -136,7 +136,7 @@ export const CodeOfConductPage: React.FC<CodeOfConductPageProps> = ({
               </div>
 
               <p className="text-sm text-slate-300 leading-relaxed">
-                The event is hosted at <strong>Hotel Anand Regency Riverfront</strong> (2nd Floor Symphony Hall for the main gathering &amp; 3rd Floor Harmony Hall for lunch). Attendees must preserve and respect hotel facilities, furniture, projectors, screens, microphones, elevators, and electrical infrastructure.
+                The event is hosted at <strong>Hotel Anand Regency Riverfront</strong> (2nd Floor Symphony Hall for the main gathering &amp; 7th Floor Rooftop Restaurant for lunch). Attendees must preserve and respect hotel facilities, furniture, projectors, screens, microphones, elevators, and electrical infrastructure.
               </p>
 
               <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 space-y-2 text-xs sm:text-sm">

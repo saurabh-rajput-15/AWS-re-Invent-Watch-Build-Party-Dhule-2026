@@ -129,6 +129,9 @@ export const TermsModal: React.FC<TermsModalProps> = ({ isOpen, onClose, onAccep
               <li>
                 <strong className="text-white">Professional &amp; Neat Demeanor:</strong> Attendees are expected to conduct themselves courteously, behave neatly, keep the halls clean, and respect fellow builders, speakers, hotel staff, and event volunteers at all times.
               </li>
+              <li>
+                <strong className="text-white">Hospitality &amp; Rooftop Dining Etiquette:</strong> Both Symphony Hall (2nd Floor) and the Rooftop Restaurant (7th Floor) are professional hospitality spaces. Conduct yourself like a composed professional — queue patiently, take reasonable portions without wasting food, keep dining areas clean, avoid loud or disorderly behavior, and treat restaurant waiters and hotel staff with dignity.
+              </li>
             </ul>
           </div>
 

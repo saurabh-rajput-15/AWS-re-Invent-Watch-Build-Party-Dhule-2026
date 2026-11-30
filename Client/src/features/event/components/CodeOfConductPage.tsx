@@ -216,6 +216,9 @@ export const CodeOfConductPage: React.FC<CodeOfConductPageProps> = ({
                 <li>
                   <strong className="text-white">Neat &amp; Respectful Demeanor:</strong> Attendees must dress decently, maintain discipline during speaker sessions, keep noise levels courteous, dispose of trash responsibly, and treat all staff and volunteers with respect.
                 </li>
+                <li>
+                  <strong className="text-white">Professional Hospitality &amp; Rooftop Dining Etiquette:</strong> Both Symphony Hall and the 7th Floor Rooftop Restaurant are premier hospitality spaces. You must conduct yourself like a composed, mature professional — queue patiently at the buffet, serve reasonable portions without wasting food, keep dining tables and lounges clean, speak politely without loud commotion, handle tableware and hotel furnishings responsibly, and treat restaurant staff with dignity at all times.
+                </li>
               </ul>
             </section>
 

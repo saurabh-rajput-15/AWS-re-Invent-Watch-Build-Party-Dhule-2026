@@ -11,6 +11,8 @@ router.post('/login', AdminController.login);
 router.get('/verify', requireScannerOrAdminAuth, AdminController.verifySession);
 
 // Scanner routes (allows both admin and scanner volunteer roles)
+router.get('/checkins', requireScannerOrAdminAuth, AdminController.getCheckIns);
+router.get('/attendees/search', requireScannerOrAdminAuth, AdminController.searchAttendees);
 router.get('/ticket/:ticketId', requireScannerOrAdminAuth, AdminController.getTicketForCheckin);
 router.post('/checkin', requireScannerOrAdminAuth, AdminController.checkIn);
 

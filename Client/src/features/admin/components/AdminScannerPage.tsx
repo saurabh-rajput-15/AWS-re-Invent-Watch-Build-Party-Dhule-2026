@@ -15,6 +15,8 @@ import {
   FlipHorizontal,
   Search,
   UserCheck,
+  Users,
+  Clock,
   Zap,
   ZapOff,
   ExternalLink,
@@ -24,6 +26,7 @@ import {
 import jsQR from 'jsqr';
 import { Attendee } from '../../../types';
 import { apiUrl, FRONTEND_URL } from '../../../utils/api';
+import { formatSubmittedDateTime } from '../../../utils/formatters';
 
 interface AdminScannerPageProps {
   onNavigateHome: () => void;
@@ -106,6 +109,10 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
   const [hasTorch, setHasTorch] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
   const [manualTicketInput, setManualTicketInput] = useState('');
+  const [nameSearchResults, setNameSearchResults] = useState<Attendee[]>([]);
+  const [isSearchingByName, setIsSearchingByName] = useState(false);
+  const [nameSearchError, setNameSearchError] = useState<string | null>(null);
+  const [hasSearchedByName, setHasSearchedByName] = useState(false);
 
   // Scan & Confirmation State
   const [isProcessing, setIsProcessing] = useState(false);
@@ -123,7 +130,98 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
     attendee?: Attendee;
     scannedAt?: string;
   } | null>(null);
-  const [scanHistory, setScanHistory] = useState<Array<{ id: string; name: string; time: string; status: string }>>([]);
+
+  // Live Database Check-In Counts & Enlisted Attendees
+  const [checkInCounts, setCheckInCounts] = useState<{
+    checkedIn: number;
+    approved: number;
+    remaining: number;
+    pendingApproval: number;
+  }>({ checkedIn: 0, approved: 0, remaining: 0, pendingApproval: 0 });
+  const [checkedInList, setCheckedInList] = useState<Attendee[]>([]);
+  const [pendingEntryList, setPendingEntryList] = useState<Attendee[]>([]);
+  const [pendingApprovalList, setPendingApprovalList] = useState<Attendee[]>([]);
+  const [rosterTab, setRosterTab] = useState<'checkedIn' | 'pendingEntry' | 'pendingApproval'>('checkedIn');
+  const [isLoadingCheckIns, setIsLoadingCheckIns] = useState(false);
+  const [checkInSearch, setCheckInSearch] = useState('');
+  const [checkInSyncError, setCheckInSyncError] = useState<string | null>(null);
+
+  // Fetch all checked-in & pending attendees + live counts across all scanners
+  const fetchCheckInRoster = async (silent = false) => {
+    if (!token) return;
+    if (!silent) setIsLoadingCheckIns(true);
+
+    try {
+      let res = await fetch(apiUrl('/api/admin/checkins'), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      // Fallback for admins if backend hasn't restarted yet with updated /checkins
+      if (res.status === 404 && userRole === 'admin') {
+        const fallbackRes = await fetch(apiUrl('/api/admin/registrations'), {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (fallbackRes.ok) {
+          const fallbackData = await fallbackRes.json();
+          const all: Attendee[] = fallbackData?.registrations || [];
+          const approved = all.filter((r) => r.status === 'approved').length;
+          const checkedIn = all
+            .filter((r) => Boolean(r.checkedIn))
+            .sort((a, b) => (b.checkedInAt || b.registeredAt || 0) - (a.checkedInAt || a.registeredAt || 0));
+          const pendingEntry = all
+            .filter((r) => r.status === 'approved' && !r.checkedIn)
+            .sort((a, b) => a.fullName.localeCompare(b.fullName));
+          const pendingApproval = all
+            .filter((r) => r.status === 'pending')
+            .sort((a, b) => (b.registeredAt || 0) - (a.registeredAt || 0));
+
+          setCheckInCounts({
+            checkedIn: checkedIn.length,
+            approved,
+            remaining: Math.max(0, approved - checkedIn.length),
+            pendingApproval: pendingApproval.length,
+          });
+          setCheckedInList(checkedIn);
+          setPendingEntryList(pendingEntry);
+          setPendingApprovalList(pendingApproval);
+          setCheckInSyncError(null);
+          return;
+        }
+      }
+
+      if (res.status === 401) {
+        localStorage.removeItem('aws_reinvent_admin_token');
+        localStorage.removeItem('aws_reinvent_scanner_role');
+        setToken(null);
+        return;
+      }
+
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        const nextCheckedIn: Attendee[] = Array.isArray(data.checkins) ? data.checkins : [];
+        const nextPendingEntry: Attendee[] = Array.isArray(data.pendingEntry) ? data.pendingEntry : [];
+        const nextPendingApproval: Attendee[] = Array.isArray(data.pendingApproval) ? data.pendingApproval : [];
+        setCheckInCounts({
+          checkedIn: data.counts?.checkedIn ?? nextCheckedIn.length,
+          approved: data.counts?.approved ?? 0,
+          remaining: data.counts?.remaining ?? nextPendingEntry.length,
+          pendingApproval: data.counts?.pendingApproval ?? nextPendingApproval.length,
+        });
+        setCheckedInList(nextCheckedIn);
+        setPendingEntryList(nextPendingEntry);
+        setPendingApprovalList(nextPendingApproval);
+        setCheckInSyncError(null);
+      } else if (!silent) {
+        setCheckInSyncError(data?.message || 'Unable to load check-in list.');
+      }
+    } catch (err: any) {
+      if (!silent) {
+        setCheckInSyncError(`Sync warning: ${err.message}`);
+      }
+    } finally {
+      if (!silent) setIsLoadingCheckIns(false);
+    }
+  };
 
   // DOM Refs
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -278,6 +376,7 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
             attendee: data.attendee,
             scannedAt: currentTimeStr,
           });
+          fetchCheckInRoster(true);
         }
       } else {
         triggerHaptic('error');
@@ -327,23 +426,40 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
         triggerHaptic('confirm_success');
         playBeep('success');
 
+        const updatedAttendee: Attendee = data.attendee || attendee;
         setLastScannedResult({
           success: true,
           alreadyCheckedIn: false,
           message: data.message || `Checked in successfully! Welcome, ${attendee.fullName}!`,
-          attendee: data.attendee || attendee,
+          attendee: updatedAttendee,
           scannedAt: currentTimeStr,
         });
 
-        setScanHistory((prev) => [
-          {
-            id: attendee.id,
-            name: attendee.fullName,
-            time: currentTimeStr,
-            status: 'Checked In',
-          },
-          ...prev.slice(0, 9),
-        ]);
+        // Optimistically move from pending entry -> checked in immediately, then sync DB totals
+        const confirmedRecord: Attendee = {
+          ...updatedAttendee,
+          checkedIn: true,
+          checkedInAt: updatedAttendee.checkedInAt || Date.now(),
+        };
+        setPendingEntryList((prev) => prev.filter((item) => item.id !== confirmedRecord.id));
+        setCheckedInList((prev) => {
+          if (prev.some((item) => item.id === confirmedRecord.id)) return prev;
+          const next = [confirmedRecord, ...prev];
+          setCheckInCounts((counts) => ({
+            ...counts,
+            checkedIn: Math.max(counts.checkedIn + 1, next.length),
+            remaining: counts.approved > 0 ? Math.max(0, counts.approved - Math.max(counts.checkedIn + 1, next.length)) : 0,
+          }));
+          return next;
+        });
+        fetchCheckInRoster(true);
+        setNameSearchResults((prev) =>
+          prev.map((item) =>
+            item.id === updatedAttendee.id
+              ? { ...item, checkedIn: true, checkedInAt: updatedAttendee.checkedInAt || Date.now() }
+              : item
+          )
+        );
 
         setPendingConfirmation(null);
       } else {
@@ -529,6 +645,34 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
     };
   }, [token, isCameraActive, isProcessing, pendingConfirmation]);
 
+  // Fetch & auto-sync live check-in counts and enlisted roster across scanners
+  useEffect(() => {
+    if (!token) return;
+    fetchCheckInRoster(false);
+    const intervalId = setInterval(() => {
+      fetchCheckInRoster(true);
+    }, 15000);
+    return () => clearInterval(intervalId);
+  }, [token, userRole]);
+
+  // Active roster list & filtered entries for selected tab
+  const activeRosterList =
+    rosterTab === 'checkedIn'
+      ? checkedInList
+      : rosterTab === 'pendingEntry'
+      ? pendingEntryList
+      : pendingApprovalList;
+  const normalizedCheckInQuery = checkInSearch.trim().toLowerCase();
+  const filteredRosterList = normalizedCheckInQuery
+    ? activeRosterList.filter(
+        (item) =>
+          item.fullName.toLowerCase().includes(normalizedCheckInQuery) ||
+          item.id.toLowerCase().includes(normalizedCheckInQuery) ||
+          item.builderId.toLowerCase().includes(normalizedCheckInQuery) ||
+          item.college.toLowerCase().includes(normalizedCheckInQuery)
+      )
+    : activeRosterList;
+
   // Lifecycle Camera Activation
   useEffect(() => {
     if (token) {
@@ -544,12 +688,120 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
     setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'));
   };
 
-  // Manual Check-In Submit
+  // Detect whether manual input looks like a ticket ID / QR payload vs a person's name
+  const isLikelyTicketPayload = (raw: string): boolean => {
+    const val = raw.trim();
+    return val.startsWith('{') || /(riv-26-|dhu-|ticketid[=/]|\/ticket\/|verify=)/i.test(val);
+  };
+
+  // Search registrations by name, Pass ID, @builderId, college, email, or phone
+  const searchAttendeesByName = async (query: string, isCancelled?: () => boolean) => {
+    const trimmed = query.trim();
+    if (!token || trimmed.length < 2) {
+      setNameSearchResults([]);
+      setHasSearchedByName(false);
+      setNameSearchError(null);
+      return;
+    }
+
+    setIsSearchingByName(true);
+    setNameSearchError(null);
+
+    try {
+      const res = await fetch(apiUrl(`/api/admin/attendees/search?q=${encodeURIComponent(trimmed)}`), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.status === 404 && userRole === 'admin') {
+        const fallbackRes = await fetch(apiUrl('/api/admin/registrations'), {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (fallbackRes.ok) {
+          const fallbackData = await fallbackRes.json();
+          const q = trimmed.toLowerCase();
+          const cleanQ = q.replace(/^@/, '');
+          const all: Attendee[] = fallbackData?.registrations || [];
+          const filtered = all
+            .filter(
+              (r) =>
+                r.fullName.toLowerCase().includes(q) ||
+                r.id.toLowerCase().includes(q) ||
+                r.builderId.toLowerCase().includes(cleanQ) ||
+                r.college.toLowerCase().includes(q) ||
+                r.email.toLowerCase().includes(q) ||
+                r.phone.toLowerCase().includes(q)
+            )
+            .slice(0, 25);
+          if (!isCancelled?.()) {
+            setNameSearchResults(filtered);
+            setHasSearchedByName(true);
+          }
+          return;
+        }
+      }
+
+      if (res.status === 401) {
+        localStorage.removeItem('aws_reinvent_admin_token');
+        localStorage.removeItem('aws_reinvent_scanner_role');
+        setToken(null);
+        return;
+      }
+
+      const data = await res.json();
+      if (isCancelled?.()) return;
+
+      if (res.ok && data?.success) {
+        setNameSearchResults(Array.isArray(data.matches) ? data.matches : []);
+        setHasSearchedByName(true);
+      } else {
+        setNameSearchError(data?.message || 'Unable to search attendees.');
+      }
+    } catch (err: any) {
+      if (!isCancelled?.()) {
+        setNameSearchError(`Search error: ${err.message}`);
+      }
+    } finally {
+      if (!isCancelled?.()) {
+        setIsSearchingByName(false);
+      }
+    }
+  };
+
+  // Debounced live search when volunteer types a name
+  useEffect(() => {
+    const trimmed = manualTicketInput.trim();
+    if (!token || trimmed.length < 2 || isLikelyTicketPayload(trimmed)) {
+      setNameSearchResults([]);
+      setHasSearchedByName(false);
+      setNameSearchError(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      searchAttendeesByName(trimmed, () => cancelled);
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [manualTicketInput, token, userRole]);
+
+  // Manual Check-In or Find-by-Name Submit
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!manualTicketInput.trim()) return;
-    handleScanDetected(manualTicketInput.trim());
-    setManualTicketInput('');
+    const trimmed = manualTicketInput.trim();
+    if (!trimmed) return;
+
+    if (isLikelyTicketPayload(trimmed)) {
+      setNameSearchResults([]);
+      setHasSearchedByName(false);
+      handleScanDetected(trimmed);
+      setManualTicketInput('');
+    } else {
+      searchAttendeesByName(trimmed);
+    }
   };
 
   // 1. Password Protection Screen
@@ -693,6 +945,86 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
 
       {/* Main Scanner Section */}
       <main className="flex-1 max-w-xl w-full mx-auto px-4 py-6 flex flex-col space-y-5">
+        {/* Live Check-In Count Summary */}
+        <div className="rounded-2xl border border-slate-800 bg-[#0E1526] p-3.5 sm:p-4 space-y-2.5 shadow-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+              <UserCheck className="w-3.5 h-3.5 text-aws-green" />
+              <span>Live Attendance Counter</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchCheckInRoster(false)}
+              disabled={isLoadingCheckIns}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+              title="Refresh check-in counts"
+            >
+              <RefreshCw className={`w-3 h-3 ${isLoadingCheckIns ? 'animate-spin text-aws-blue' : ''}`} />
+              <span>Sync</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setRosterTab('checkedIn')}
+              className={`text-left rounded-xl border px-3 py-2 transition-colors cursor-pointer ${
+                rosterTab === 'checkedIn'
+                  ? 'border-aws-green/60 bg-aws-green/15'
+                  : 'border-aws-green/30 bg-aws-green/10 hover:border-aws-green/50'
+              }`}
+            >
+              <span className="text-[10px] font-mono uppercase tracking-wider text-aws-green block">Checked In</span>
+              <span className="text-xl sm:text-2xl font-extrabold font-mono text-white tabular-nums">
+                {checkInCounts.checkedIn}
+              </span>
+            </button>
+            <div className="rounded-xl border border-aws-blue/25 bg-aws-blue/10 px-3 py-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-aws-blue block">Approved</span>
+              <span className="text-xl sm:text-2xl font-extrabold font-mono text-white tabular-nums">
+                {checkInCounts.approved}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRosterTab('pendingEntry')}
+              className={`text-left rounded-xl border px-3 py-2 transition-colors cursor-pointer ${
+                rosterTab === 'pendingEntry'
+                  ? 'border-aws-orange/60 bg-aws-orange/15'
+                  : 'border-slate-700/80 bg-slate-900/80 hover:border-slate-600'
+              }`}
+            >
+              <span className={`text-[10px] font-mono uppercase tracking-wider block ${rosterTab === 'pendingEntry' ? 'text-aws-orange' : 'text-slate-400'}`}>
+                Pending Entry
+              </span>
+              <span className="text-xl sm:text-2xl font-extrabold font-mono text-slate-200 tabular-nums">
+                {checkInCounts.remaining}
+              </span>
+            </button>
+          </div>
+
+          {checkInCounts.approved > 0 && (
+            <div className="space-y-1">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-900">
+                <div
+                  className="h-full rounded-full bg-linear-to-r from-aws-green to-aws-blue transition-all duration-500"
+                  style={{
+                    width: `${Math.min(100, Math.round((checkInCounts.checkedIn / checkInCounts.approved) * 100))}%`,
+                  }}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                <span>
+                  {Math.round((checkInCounts.checkedIn / checkInCounts.approved) * 100)}% checked in
+                </span>
+                <span>
+                  {checkInCounts.checkedIn} / {checkInCounts.approved} passes
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Camera Viewport Container */}
         <div className="relative rounded-3xl border border-slate-800 bg-black overflow-hidden shadow-2xl aspect-4/3 flex items-center justify-center">
           <video
@@ -824,11 +1156,29 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
           </div>
         )}
 
-        {/* Manual Barcode / Ticket ID Input */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0E1526] p-4 space-y-2">
-          <label className="block text-xs font-semibold text-slate-300">
-            Manual Ticket ID / USB Scanner Input
-          </label>
+        {/* Find Attendee by Name or Manual Ticket ID / USB Scanner Input */}
+        <div className="rounded-2xl border border-slate-800 bg-[#0E1526] p-4 space-y-3 shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <label className="block text-xs font-semibold text-slate-300">
+              Find by Name, Pass ID, or Email
+            </label>
+            {manualTicketInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setManualTicketInput('');
+                  setNameSearchResults([]);
+                  setHasSearchedByName(false);
+                  setNameSearchError(null);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-3 h-3" />
+                <span>Clear</span>
+              </button>
+            )}
+          </div>
+
           <form onSubmit={handleManualSubmit} className="flex gap-2">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
@@ -836,43 +1186,274 @@ export const AdminScannerPage: React.FC<AdminScannerPageProps> = ({ onNavigateHo
                 type="text"
                 value={manualTicketInput}
                 onChange={(e) => setManualTicketInput(e.target.value)}
-                placeholder="Type or scan riv-26-XXXX..."
+                placeholder="Type full name, riv-26-XXXX, @builderId..."
                 className="w-full rounded-xl bg-[#090D16] border border-slate-700 pl-9 pr-3 py-2 text-xs sm:text-sm text-white focus:border-aws-blue focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              disabled={!manualTicketInput.trim() || isProcessing}
-              className="px-4 py-2 rounded-xl bg-aws-blue text-[#090D16] font-bold text-xs hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              disabled={!manualTicketInput.trim() || isProcessing || isSearchingByName}
+              className="px-4 py-2 rounded-xl bg-aws-blue text-[#090D16] font-bold text-xs hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0"
             >
-              Verify
+              {isLikelyTicketPayload(manualTicketInput) ? 'Verify' : isSearchingByName ? 'Finding...' : 'Find'}
             </button>
           </form>
+
+          {nameSearchError && (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-[11px] text-rose-200 flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+              <span>{nameSearchError}</span>
+            </div>
+          )}
+
+          {isSearchingByName && nameSearchResults.length === 0 && (
+            <div className="py-3 text-center text-xs text-slate-400">
+              Searching registered attendees...
+            </div>
+          )}
+
+          {hasSearchedByName && !isSearchingByName && nameSearchResults.length === 0 && !nameSearchError && (
+            <div className="rounded-xl border border-slate-800 bg-[#090D16]/70 px-3 py-3 text-center text-xs text-slate-400">
+              No attendee found matching &ldquo;{manualTicketInput.trim()}&rdquo;.
+            </div>
+          )}
+
+          {nameSearchResults.length > 0 && (
+            <div className="max-h-72 overflow-y-auto divide-y divide-slate-800/80 rounded-xl border border-slate-800 bg-[#090D16]/80 px-3 text-xs">
+              {nameSearchResults.map((match) => {
+                const isApproved = match.status === 'approved';
+                const checkedTime = match.checkedInAt
+                  ? new Date(match.checkedInAt).toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: true,
+                    })
+                  : null;
+
+                return (
+                  <div key={match.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-white truncate">{match.fullName}</span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase ${
+                            match.checkedIn
+                              ? 'bg-emerald-500/20 text-aws-green border border-aws-green/40'
+                              : isApproved
+                              ? 'bg-aws-blue/15 text-aws-blue border border-aws-blue/30'
+                              : match.status === 'pending'
+                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                          }`}
+                        >
+                          {match.checkedIn ? 'Checked In' : match.status}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 text-[10px] font-mono text-slate-400">
+                        <span className="text-aws-blue">{match.id}</span>
+                        <span>@{match.builderId}</span>
+                      </div>
+                      <div className="text-[10px] text-slate-500 truncate">
+                        {match.college}{match.email ? ` · ${match.email}` : ''}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 flex flex-col items-end gap-1">
+                      {match.checkedIn ? (
+                        <>
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-[10px] font-bold text-amber-300">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>{checkedTime || 'Checked In'}</span>
+                          </span>
+                          <a
+                            href={`/ticketid=${encodeURIComponent(match.id)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[10px] text-aws-blue hover:underline"
+                          >
+                            <span>View Pass</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        </>
+                      ) : isApproved ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('scan');
+                            setPendingConfirmation({
+                              ticketId: match.id,
+                              attendee: match,
+                            });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-xl bg-linear-to-r from-aws-green to-aws-blue px-3 py-1.5 text-[11px] font-bold text-[#090D16] hover:opacity-95 active:scale-95 transition-all cursor-pointer shadow-md"
+                        >
+                          <UserCheck className="w-3.5 h-3.5" />
+                          <span>Check In</span>
+                        </button>
+                      ) : (
+                        <span className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold text-slate-400">
+                          Not Approved
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Recent Check-Ins Stream */}
-        {scanHistory.length > 0 && (
-          <div className="rounded-2xl border border-slate-800 bg-[#0E1526] p-4 space-y-3">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-              <span>Recent Check-Ins ({scanHistory.length})</span>
-              <UserCheck className="w-4 h-4 text-aws-green" />
+        {/* Enlisted Checked-In & Pending Attendees Roster */}
+        <div className="rounded-2xl border border-slate-800 bg-[#0E1526] p-4 space-y-3 shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <Users className="w-4 h-4 text-aws-green" />
+              <span>Attendance Roster</span>
             </h4>
-            <div className="divide-y divide-slate-800 text-xs">
-              {scanHistory.map((item, idx) => (
-                <div key={idx} className="py-2 flex items-center justify-between">
-                  <div>
-                    <span className="font-semibold text-white block">{item.name}</span>
-                    <span className="text-[10px] font-mono text-slate-400">{item.id}</span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[10px] text-aws-green font-bold block">{item.status}</span>
-                    <span className="text-[10px] text-slate-500">{item.time}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => fetchCheckInRoster(false)}
+              disabled={isLoadingCheckIns}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 ${isLoadingCheckIns ? 'animate-spin text-aws-blue' : ''}`} />
+              <span>Refresh</span>
+            </button>
           </div>
-        )}
+
+          {/* 3-Tab Filter: Checked In / Pending Entry / Pending Review */}
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#090D16] p-1 border border-slate-800">
+            {[
+              { key: 'checkedIn' as const, label: 'Checked In', count: checkedInList.length, activeCls: 'bg-aws-green/20 text-aws-green border-aws-green/40' },
+              { key: 'pendingEntry' as const, label: 'Pending Entry', count: pendingEntryList.length, activeCls: 'bg-aws-blue/20 text-aws-blue border-aws-blue/40' },
+              { key: 'pendingApproval' as const, label: 'Pending Review', count: pendingApprovalList.length, activeCls: 'bg-aws-orange/20 text-aws-orange border-aws-orange/40' },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setRosterTab(tab.key)}
+                className={`rounded-lg border px-2 py-1.5 text-[10px] sm:text-[11px] font-mono font-bold transition-colors cursor-pointer truncate ${
+                  rosterTab === tab.key
+                    ? tab.activeCls
+                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                }`}
+              >
+                {tab.label} ({tab.count})
+              </button>
+            ))}
+          </div>
+
+          {activeRosterList.length > 0 && (
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={checkInSearch}
+                onChange={(e) => setCheckInSearch(e.target.value)}
+                placeholder={`Filter ${rosterTab === 'checkedIn' ? 'checked-in' : rosterTab === 'pendingEntry' ? 'pending entry' : 'pending review'} by name, ID, @alias...`}
+                className="w-full rounded-xl bg-[#090D16] border border-slate-700/80 pl-8 pr-3 py-1.5 text-xs text-white focus:border-aws-blue focus:outline-none"
+              />
+            </div>
+          )}
+
+          {checkInSyncError && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200 flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>{checkInSyncError}</span>
+            </div>
+          )}
+
+          {isLoadingCheckIns && activeRosterList.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-400">
+              Loading attendee list...
+            </div>
+          ) : filteredRosterList.length === 0 ? (
+            <div className="py-6 text-center text-xs text-slate-500">
+              {activeRosterList.length === 0
+                ? rosterTab === 'checkedIn'
+                  ? 'No attendees checked in yet. Scan a pass to begin.'
+                  : rosterTab === 'pendingEntry'
+                  ? 'All approved attendees have checked in!'
+                  : 'No unapproved pending requests.'
+                : 'No attendee matches your filter.'}
+            </div>
+          ) : (
+            <div className="max-h-96 overflow-y-auto divide-y divide-slate-800/80 pr-1 text-xs">
+              {filteredRosterList.map((item, idx) => {
+                const entryNumber =
+                  rosterTab === 'checkedIn'
+                    ? checkedInList.length - checkedInList.indexOf(item)
+                    : idx + 1;
+                const timeLabel = item.checkedInAt
+                  ? new Date(item.checkedInAt).toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      hour12: true,
+                    })
+                  : 'Checked In';
+
+                return (
+                  <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex items-start gap-2.5">
+                      <span className="mt-0.5 inline-flex h-5 min-w-6 items-center justify-center rounded bg-slate-900 border border-slate-800 px-1 font-mono text-[10px] font-bold text-slate-400">
+                        #{entryNumber}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="font-semibold text-white block truncate">{item.fullName}</span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-slate-400">
+                          <span className="text-aws-blue">{item.id}</span>
+                          <span>@{item.builderId}</span>
+                        </div>
+                        {item.college && (
+                          <span className="text-[10px] text-slate-500 block truncate">{item.college}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {rosterTab === 'checkedIn' ? (
+                      <div className="text-right shrink-0">
+                        <span className="inline-flex items-center gap-1 rounded bg-aws-green/15 border border-aws-green/30 px-1.5 py-0.5 text-[10px] text-aws-green font-bold">
+                          Checked In
+                        </span>
+                        <span
+                          title={formatSubmittedDateTime(item.checkedInAt)}
+                          className="mt-1 flex items-center justify-end gap-1 text-[10px] font-mono text-slate-400"
+                        >
+                          <Clock className="w-2.5 h-2.5 text-slate-500" />
+                          <span>{timeLabel}</span>
+                        </span>
+                      </div>
+                    ) : rosterTab === 'pendingEntry' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('scan');
+                          setPendingConfirmation({
+                            ticketId: item.id,
+                            attendee: item,
+                          });
+                        }}
+                        className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-linear-to-r from-aws-green to-aws-blue px-3 py-1.5 text-[11px] font-bold text-[#090D16] hover:opacity-95 active:scale-95 transition-all cursor-pointer shadow-md"
+                      >
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>Check In</span>
+                      </button>
+                    ) : (
+                      <div className="text-right shrink-0">
+                        <span className="inline-flex items-center rounded bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-300">
+                          Pending Review
+                        </span>
+                        <span className="mt-1 block text-[10px] font-mono text-slate-500">
+                          {formatSubmittedDateTime(item.registeredAt)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </main>
 
       {/* Check-In Confirmation Modal (YES / NO Dialog) */}

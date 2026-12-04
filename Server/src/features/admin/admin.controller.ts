@@ -194,6 +194,93 @@ export class AdminController {
     });
   }
 
+  public static async getCheckIns(_req: Request, res: Response): Promise<void> {
+    const all = await registrationsService.getAll();
+    const approvedCount = all.filter((r) => r.status === 'approved').length;
+    const checkedInRecords = all
+      .filter((r) => Boolean(r.checkedIn))
+      .sort((a, b) => (b.checkedInAt || b.registeredAt || 0) - (a.checkedInAt || a.registeredAt || 0));
+    const pendingEntryRecords = all
+      .filter((r) => r.status === 'approved' && !r.checkedIn)
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+    const pendingApprovalRecords = all
+      .filter((r) => r.status === 'pending')
+      .sort((a, b) => (b.registeredAt || 0) - (a.registeredAt || 0));
+
+    const toScannerAttendee = (item: (typeof all)[number]) => ({
+      id: item.id,
+      fullName: item.fullName,
+      email: item.email,
+      phone: item.phone,
+      builderId: item.builderId,
+      college: item.college,
+      year: item.year,
+      status: item.status,
+      registeredAt: item.registeredAt,
+      checkedIn: Boolean(item.checkedIn),
+      checkedInAt: item.checkedInAt,
+      reviewedBy: item.reviewedBy,
+    });
+
+    res.json({
+      success: true,
+      counts: {
+        checkedIn: checkedInRecords.length,
+        approved: approvedCount,
+        remaining: Math.max(0, approvedCount - checkedInRecords.length),
+        pendingApproval: pendingApprovalRecords.length,
+        totalRegistrations: all.length,
+      },
+      checkins: checkedInRecords.map(toScannerAttendee),
+      pendingEntry: pendingEntryRecords.map(toScannerAttendee),
+      pendingApproval: pendingApprovalRecords.map(toScannerAttendee),
+    });
+  }
+
+  public static async searchAttendees(req: Request, res: Response): Promise<void> {
+    const rawQ = String(req.query.q || '').trim().toLowerCase();
+    if (rawQ.length < 2) {
+      res.json({ success: true, matches: [] });
+      return;
+    }
+
+    const cleanQ = rawQ.replace(/^@/, '');
+    const all = await registrationsService.getAll();
+
+    const rankOf = (a: { status: string; checkedIn?: boolean }): number => {
+      if (a.status === 'approved' && !a.checkedIn) return 0;
+      if (a.status === 'approved' && a.checkedIn) return 1;
+      if (a.status === 'pending') return 2;
+      return 3;
+    };
+
+    const matches = all
+      .filter(
+        (r) =>
+          r.fullName.toLowerCase().includes(rawQ) ||
+          r.id.toLowerCase().includes(rawQ) ||
+          r.builderId.toLowerCase().includes(cleanQ) ||
+          r.college.toLowerCase().includes(rawQ) ||
+          r.email.toLowerCase().includes(rawQ) ||
+          r.phone.toLowerCase().includes(rawQ)
+      )
+      .sort((a, b) => {
+        const rankDiff = rankOf(a) - rankOf(b);
+        if (rankDiff !== 0) return rankDiff;
+        const aStarts = a.fullName.toLowerCase().startsWith(rawQ) ? 0 : 1;
+        const bStarts = b.fullName.toLowerCase().startsWith(rawQ) ? 0 : 1;
+        if (aStarts !== bStarts) return aStarts - bStarts;
+        return a.fullName.localeCompare(b.fullName);
+      })
+      .slice(0, 25);
+
+    res.json({
+      success: true,
+      count: matches.length,
+      matches,
+    });
+  }
+
   public static async getTicketForCheckin(req: Request, res: Response): Promise<void> {
     const ticketId = (req.params.ticketId || req.query.ticketId || '') as string;
     if (!ticketId) {

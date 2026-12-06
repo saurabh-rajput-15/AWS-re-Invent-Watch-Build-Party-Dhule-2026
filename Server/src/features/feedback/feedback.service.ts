@@ -36,7 +36,8 @@ export interface SubmitFeedbackInput {
   overallRating: number;
   sessionRating: number;
   organizationRating: number;
-  favoritePart: string;
+  favoritePart?: string | string[];
+  favoriteParts?: string[];
   keyTakeaway?: string;
   improvements?: string;
   testimonial?: string;
@@ -198,10 +199,31 @@ class FeedbackService {
     const sessionRating = validateRating(input.sessionRating, 'Session rating');
     const organizationRating = validateRating(input.organizationRating, 'Organization rating');
 
-    const favoritePart = (input.favoritePart || '').trim();
+    const rawHighlights = Array.isArray(input.favoriteParts)
+      ? input.favoriteParts
+      : Array.isArray(input.favoritePart)
+      ? input.favoritePart
+      : typeof input.favoritePart === 'string'
+      ? [input.favoritePart]
+      : [];
+
+    const highlights = rawHighlights.map((h) => String(h).trim()).filter(Boolean);
+    const favoritePart = highlights.join(', ');
     if (!favoritePart) {
-      throw new Error('Please select what you liked most about the event.');
+      throw new Error('Please select at least one highlight from the event.');
     }
+
+    const validateRequiredText = (val: unknown, label: string, minLength = 10): string => {
+      const cleaned = typeof val === 'string' ? val.trim() : '';
+      if (cleaned.length < minLength) {
+        throw new Error(`${label} is required and must be at least ${minLength} characters.`);
+      }
+      return cleaned;
+    };
+
+    const keyTakeaway = validateRequiredText(input.keyTakeaway, 'Key takeaway');
+    const improvements = validateRequiredText(input.improvements, 'Suggestions / improvements');
+    const testimonial = validateRequiredText(input.testimonial, 'Shoutout / testimonial');
 
     const nowIso = new Date().toISOString();
     const certificateId = `CERT-${check.attendee.id.toUpperCase()}`;
@@ -217,9 +239,9 @@ class FeedbackService {
       sessionRating,
       organizationRating,
       favoritePart,
-      keyTakeaway: input.keyTakeaway?.trim() || undefined,
-      improvements: input.improvements?.trim() || undefined,
-      testimonial: input.testimonial?.trim() || undefined,
+      keyTakeaway,
+      improvements,
+      testimonial,
       wouldRecommend: input.wouldRecommend !== false,
       interestedFutureEvents: input.interestedFutureEvents !== false,
       certificateIssuedAt: nowIso,

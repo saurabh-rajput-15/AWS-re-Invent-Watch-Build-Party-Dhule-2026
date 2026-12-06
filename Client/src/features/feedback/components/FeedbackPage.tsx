@@ -64,6 +64,22 @@ const RATING_LABELS: Record<number, string> = {
   5: 'Outstanding',
 };
 
+const MIN_TEXT_LENGTH = 10;
+
+function CharCountBadge({ value }: { value: string }) {
+  const len = value.trim().length;
+  const met = len >= MIN_TEXT_LENGTH;
+  return (
+    <span
+      className={`font-mono text-[11px] font-semibold ${
+        met ? 'text-emerald-400' : len > 0 ? 'text-aws-orange' : 'text-slate-400'
+      }`}
+    >
+      {met ? `${len} chars · OK` : `${len}/${MIN_TEXT_LENGTH} min chars`}
+    </span>
+  );
+}
+
 function StarRatingInput({
   label,
   helper,
@@ -133,7 +149,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onBack }) => {
   const [overallRating, setOverallRating] = useState<number>(5);
   const [sessionRating, setSessionRating] = useState<number>(5);
   const [organizationRating, setOrganizationRating] = useState<number>(5);
-  const [favoritePart, setFavoritePart] = useState<string>(FAVORITE_OPTIONS[0]);
+  const [favoriteParts, setFavoriteParts] = useState<string[]>([]);
   const [keyTakeaway, setKeyTakeaway] = useState('');
   const [improvements, setImprovements] = useState('');
   const [testimonial, setTestimonial] = useState('');
@@ -268,9 +284,34 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onBack }) => {
     }
   };
 
+  const toggleFavoritePart = (option: string) => {
+    setFavoriteParts((prev) =>
+      prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option]
+    );
+  };
+
   const handleSubmitFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!attendee) return;
+
+    if (favoriteParts.length === 0) {
+      setSubmitError('Please select at least one highlight from AWS re:Invent Dhule 2026.');
+      return;
+    }
+
+    const requiredTextFields = [
+      { value: keyTakeaway, label: 'Key takeaway' },
+      { value: improvements, label: 'Suggestions / improvements' },
+      { value: testimonial, label: 'Shoutout / testimonial' },
+    ];
+    for (const field of requiredTextFields) {
+      if (field.value.trim().length < MIN_TEXT_LENGTH) {
+        setSubmitError(
+          `${field.label} must be filled with at least ${MIN_TEXT_LENGTH} characters.`
+        );
+        return;
+      }
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -284,10 +325,11 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onBack }) => {
           overallRating,
           sessionRating,
           organizationRating,
-          favoritePart,
-          keyTakeaway: keyTakeaway.trim() || undefined,
-          improvements: improvements.trim() || undefined,
-          testimonial: testimonial.trim() || undefined,
+          favoriteParts,
+          favoritePart: favoriteParts.join(', '),
+          keyTakeaway: keyTakeaway.trim(),
+          improvements: improvements.trim(),
+          testimonial: testimonial.trim(),
           wouldRecommend,
           interestedFutureEvents,
         }),
@@ -559,75 +601,109 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({ onBack }) => {
                 />
               </div>
 
-              {/* Favorite Part */}
+              {/* Favorite Parts (Multiple Select) */}
               <div>
-                <p className="text-sm font-semibold text-white mb-2.5">
-                  What was your highlight of AWS re:Invent Dhule 2026? <span className="text-aws-orange">*</span>
-                </p>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <p className="text-sm font-semibold text-white">
+                    What were your highlights of AWS re:Invent Dhule 2026?{' '}
+                    <span className="text-aws-orange">*</span>
+                  </p>
+                  <span className="font-mono text-[11px] text-slate-400">
+                    Select all that apply ({favoriteParts.length} selected)
+                  </span>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {FAVORITE_OPTIONS.map((option) => {
-                    const selected = favoritePart === option;
+                    const selected = favoriteParts.includes(option);
                     return (
                       <button
                         key={option}
                         type="button"
-                        onClick={() => setFavoritePart(option)}
-                        className={`rounded-full border px-3.5 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                        aria-pressed={selected}
+                        onClick={() => toggleFavoritePart(option)}
+                        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                           selected
                             ? 'border-aws-blue bg-aws-blue/15 text-white shadow-[0_0_16px_rgba(63,177,255,0.2)]'
                             : 'border-white/10 bg-[#090D16] text-slate-300 hover:border-white/25 hover:text-white'
                         }`}
                       >
-                        {option}
+                        <span
+                          className={`inline-flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
+                            selected
+                              ? 'border-aws-blue bg-aws-blue text-[#090D16]'
+                              : 'border-slate-600 bg-transparent'
+                          }`}
+                        >
+                          {selected && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                        <span>{option}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Open Text Responses */}
+              {/* Open Text Responses (All Required, Min 10 Chars) */}
               <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label htmlFor="keyTakeaway" className="block text-sm font-medium text-slate-200 mb-1.5">
-                    One key takeaway or AWS service you plan to explore next
-                  </label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label htmlFor="keyTakeaway" className="block text-sm font-medium text-slate-200">
+                      One key takeaway or AWS service you plan to explore next{' '}
+                      <span className="text-aws-orange">*</span>
+                    </label>
+                    <CharCountBadge value={keyTakeaway} />
+                  </div>
                   <input
                     id="keyTakeaway"
                     type="text"
+                    required
+                    minLength={MIN_TEXT_LENGTH}
                     maxLength={500}
                     value={keyTakeaway}
                     onChange={(e) => setKeyTakeaway(e.target.value)}
-                    placeholder="e.g. Building multi-agent orchestration workflows with Amazon Bedrock..."
+                    placeholder="Minimum 10 characters — e.g. Building multi-agent workflows with Amazon Bedrock..."
                     className="w-full rounded-xl border border-white/15 bg-[#090D16] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-aws-blue focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="improvements" className="block text-sm font-medium text-slate-200 mb-1.5">
-                    Suggestions or topics you want at our next AWS Dhule meetup
-                  </label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label htmlFor="improvements" className="block text-sm font-medium text-slate-200">
+                      Suggestions or topics you want at our next AWS Dhule meetup{' '}
+                      <span className="text-aws-orange">*</span>
+                    </label>
+                    <CharCountBadge value={improvements} />
+                  </div>
                   <textarea
                     id="improvements"
                     rows={3}
+                    required
+                    minLength={MIN_TEXT_LENGTH}
                     maxLength={800}
                     value={improvements}
                     onChange={(e) => setImprovements(e.target.value)}
-                    placeholder="Hands-on workshops, serverless labs, career panels, timings..."
+                    placeholder="Minimum 10 characters — hands-on workshops, serverless labs, career panels, timings..."
                     className="w-full rounded-xl border border-white/15 bg-[#090D16] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-aws-blue focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="testimonial" className="block text-sm font-medium text-slate-200 mb-1.5">
-                    Shoutout or testimonial for AWS SBG Dhule (Optional)
-                  </label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label htmlFor="testimonial" className="block text-sm font-medium text-slate-200">
+                      Shoutout or testimonial for AWS SBG Dhule{' '}
+                      <span className="text-aws-orange">*</span>
+                    </label>
+                    <CharCountBadge value={testimonial} />
+                  </div>
                   <textarea
                     id="testimonial"
                     rows={2}
+                    required
+                    minLength={MIN_TEXT_LENGTH}
                     maxLength={600}
                     value={testimonial}
                     onChange={(e) => setTestimonial(e.target.value)}
-                    placeholder="Share a quick quote about your experience..."
+                    placeholder="Minimum 10 characters — share a quote about your experience..."
                     className="w-full rounded-xl border border-white/15 bg-[#090D16] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-aws-blue focus:outline-none"
                   />
                 </div>

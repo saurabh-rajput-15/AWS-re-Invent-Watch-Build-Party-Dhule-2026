@@ -22,6 +22,52 @@ export interface AdminFeedbackRecord {
   createdAt?: string;
 }
 
+export interface EmailQuotaResponse {
+  success: boolean;
+  configured: boolean;
+  senderEmail: string;
+  senderName: string;
+  creditsRemaining: number | null;
+  planType: string | null;
+  accountEmail: string | null;
+}
+
+export interface EmailRecipientPayload {
+  email: string;
+  fullName?: string;
+  id?: string;
+  ticketId?: string;
+  builderId?: string;
+  college?: string;
+}
+
+export interface SendBulkEmailPayload {
+  subject: string;
+  rawContent: string;
+  textContent?: string;
+  replyTo?: string;
+  senderName?: string;
+  recipients: EmailRecipientPayload[];
+}
+
+export interface RecipientSendResult {
+  email: string;
+  fullName: string;
+  ticketId: string;
+  success: boolean;
+  messageId?: string;
+  error?: string;
+}
+
+export interface SendBulkEmailResponse {
+  success: boolean;
+  message: string;
+  sentCount: number;
+  failedCount: number;
+  totalRequested: number;
+  results: RecipientSendResult[];
+}
+
 export interface AdminLoginResponse {
   success: boolean;
   message?: string;
@@ -171,6 +217,33 @@ export class AdminService {
       throw new Error(data.message || 'Failed to fetch event feedback');
     }
     return data.feedback || [];
+  }
+
+  public static async getEmailQuota(token: string): Promise<EmailQuotaResponse> {
+    const res = await fetch(apiUrl('/api/admin/emails/quota'), {
+      headers: this.getHeaders(token),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || 'Failed to fetch email quota');
+    }
+    return data;
+  }
+
+  public static async sendBulkEmails(
+    token: string,
+    payload: SendBulkEmailPayload
+  ): Promise<SendBulkEmailResponse> {
+    const res = await fetch(apiUrl('/api/admin/emails/send'), {
+      method: 'POST',
+      headers: this.getHeaders(token),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok && !Array.isArray(data?.results)) {
+      throw new Error(data.message || 'Failed to dispatch email campaign');
+    }
+    return data;
   }
 }
 

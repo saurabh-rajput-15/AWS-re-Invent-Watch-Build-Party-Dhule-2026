@@ -47,6 +47,11 @@ const AdminScannerPage = lazy(() =>
     default: m.AdminScannerPage,
   })),
 );
+const AdminEmailSenderPage = lazy(() =>
+  import("./features/admin/components/AdminEmailSenderPage").then((m) => ({
+    default: m.AdminEmailSenderPage,
+  })),
+);
 const AdminProtectedRoute = lazy(() =>
   import("./features/admin/components/AdminProtectedRoute").then((m) => ({
     default: m.AdminProtectedRoute,
@@ -63,6 +68,7 @@ type AppRoute =
   | "home"
   | "codeofconduct"
   | "admin"
+  | "email-sender"
   | "register"
   | "feedback"
   | "scanner"
@@ -136,6 +142,16 @@ const detectRoute = (
 
   if (p === "/scanner" || h === "#scanner" || h === "#/scanner") {
     return { route: "scanner" };
+  }
+
+  if (
+    p === "/email-sender" ||
+    p === "/admin/emails" ||
+    p === "/admin/email-sender" ||
+    h === "#email-sender" ||
+    h === "#/email-sender"
+  ) {
+    return { route: "email-sender" };
   }
 
   if (p === "/admin" || h === "#admin" || h === "#/admin") {
@@ -301,6 +317,10 @@ export default function App() {
         document.title = "Organizer Admin Portal · AWS re:Invent Dhule 2026";
         setMeta("name", "robots", NOINDEX);
         break;
+      case "email-sender":
+        document.title = "Bulk Email Sender · AWS re:Invent Dhule 2026";
+        setMeta("name", "robots", NOINDEX);
+        break;
       case "scanner":
         document.title = "Reception QR Scanner · AWS re:Invent Dhule 2026";
         setMeta("name", "robots", NOINDEX);
@@ -363,6 +383,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const navigateToEmailSender = () => {
+    if (window.location.pathname !== "/email-sender") {
+      window.history.pushState({}, "", "/email-sender");
+    }
+    setRouteState({ route: "email-sender" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const navigateToTicket = (ticketId?: string) => {
     const targetUrl = ticketId ? `/ticketid=${ticketId}` : "/ticket";
     if (window.location.pathname !== targetUrl) {
@@ -384,6 +412,13 @@ export default function App() {
       if (href === "/admin" || href === "#/admin" || href === "#admin") {
         e.preventDefault();
         navigateToAdmin();
+      } else if (
+        href === "/email-sender" ||
+        href === "/admin/emails" ||
+        href === "#/email-sender"
+      ) {
+        e.preventDefault();
+        navigateToEmailSender();
       } else if (
         href === "/scanner" ||
         href === "#/scanner" ||
@@ -540,6 +575,25 @@ export default function App() {
             <AdminPortalPage
               onNavigateHome={navigateToHome}
               onNavigateScanner={navigateToScanner}
+              onNavigateEmailSender={navigateToEmailSender}
+              token={token}
+              onLogout={onLogout}
+            />
+          )}
+        </AdminProtectedRoute>
+      </Suspense>
+    );
+  }
+
+  // Protected Bulk Email Sender Route
+  if (currentRoute === "email-sender") {
+    return (
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <AdminProtectedRoute onNavigateHome={navigateToHome}>
+          {({ token, onLogout }) => (
+            <AdminEmailSenderPage
+              onNavigateHome={navigateToHome}
+              onNavigateAdminPortal={navigateToAdmin}
               token={token}
               onLogout={onLogout}
             />

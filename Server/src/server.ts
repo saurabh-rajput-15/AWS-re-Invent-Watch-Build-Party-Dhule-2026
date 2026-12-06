@@ -17,7 +17,7 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 // Health & Keep-Alive Check (Builder Center background fetching disabled post-event)
 app.get('/health', (_req, res) => {

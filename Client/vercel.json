@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/(admin|scanner|ticket|ticketid=.*|api/.*)",
+      "source": "/(admin|scanner|email-sender|ticket|ticketid=.*|api/.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

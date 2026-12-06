@@ -6,6 +6,7 @@ import { sendTicketApprovedEmail } from '../../services/email.service.js';
 
 import { builderCenterAgentService } from '../../services/builderCenterAgent.service.js';
 import { feedbackService } from '../feedback/feedback.service.js';
+import { adminEmailService } from './adminEmail.service.js';
 
 export class AdminController {
   public static async login(req: Request, res: Response): Promise<void> {
@@ -72,6 +73,50 @@ export class AdminController {
       feedback,
       count: feedback.length,
     });
+  }
+
+  public static async getEmailQuota(_req: Request, res: Response): Promise<void> {
+    const quota = await adminEmailService.getQuotaInfo();
+    res.json({
+      success: true,
+      ...quota,
+    });
+  }
+
+  public static async sendBulkEmails(req: Request, res: Response): Promise<void> {
+    const { subject, rawContent, textContent, replyTo, senderName, recipients } = req.body || {};
+
+    if (!rawContent || typeof rawContent !== 'string' || !rawContent.trim()) {
+      res.status(400).json({ success: false, message: 'Email HTML or MIME content is required.' });
+      return;
+    }
+
+    if (!Array.isArray(recipients) || recipients.length === 0) {
+      res.status(400).json({ success: false, message: 'At least one recipient is required.' });
+      return;
+    }
+
+    try {
+      const summary = await adminEmailService.sendBulkCampaign({
+        subject: typeof subject === 'string' ? subject : '',
+        rawContent,
+        textContent: typeof textContent === 'string' ? textContent : undefined,
+        replyTo: typeof replyTo === 'string' ? replyTo : undefined,
+        senderName: typeof senderName === 'string' ? senderName : undefined,
+        recipients,
+      });
+
+      res.json({
+        success: summary.failedCount === 0,
+        message: `Dispatched ${summary.sentCount} of ${summary.totalRequested} emails${summary.failedCount > 0 ? ` (${summary.failedCount} failed)` : ''}.`,
+        ...summary,
+      });
+    } catch (err: any) {
+      res.status(400).json({
+        success: false,
+        message: err?.message || 'Failed to dispatch emails.',
+      });
+    }
   }
 
   public static async updateRegistrationStatus(req: Request, res: Response): Promise<void> {

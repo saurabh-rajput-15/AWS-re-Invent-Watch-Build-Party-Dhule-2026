@@ -31,6 +31,7 @@ import { AdminFeedbackRecord, AdminService } from '../services/adminService';
 interface AdminPortalPageProps {
   onNavigateHome: () => void;
   onNavigateScanner?: () => void;
+  onNavigateEmailSender?: () => void;
   token?: string;
   onLogout?: () => void;
 }
@@ -48,6 +49,7 @@ const STORAGE_KEY_ALL = 'aws_reinvent_dhule_all_registrations';
 export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
   onNavigateHome,
   onNavigateScanner,
+  onNavigateEmailSender,
   token,
   onLogout,
 }) => {
@@ -414,6 +416,15 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
           </a>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={onNavigateEmailSender ? onNavigateEmailSender : () => { window.location.href = '/email-sender'; }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-aws-orange/50 bg-aws-orange/10 hover:bg-aws-orange/20 px-3 py-1.5 text-xs font-semibold text-aws-orange transition cursor-pointer"
+              title="Open Bulk MIME/HTML Email Sender (/email-sender)"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Email Sender</span>
+            </button>
+
             <button
               onClick={onNavigateScanner ? onNavigateScanner : () => { window.location.href = '/scanner'; }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-aws-blue/50 bg-aws-blue/10 hover:bg-aws-blue/20 px-3 py-1.5 text-xs font-semibold text-aws-blue transition cursor-pointer"

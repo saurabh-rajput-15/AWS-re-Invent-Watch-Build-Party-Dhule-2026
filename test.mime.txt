@@ -1,0 +1,332 @@
+From: AWS re:Invent Dhule 2026 <noreply@reinvent.awssbgdhule.in>
+To: {{FULL_NAME}} <{{EMAIL}}>
+Subject: Official Certificate Ready: AWS re:Invent Watch & Build Party Dhule (ID: {{TICKET_ID}})
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="----=_Part_AWS_ReInvent_Dhule_2026"
+
+------=_Part_AWS_ReInvent_Dhule_2026
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello {{FULL_NAME}},
+
+Your venue check-in at AWS re:Invent Watch & Build Party Dhule 2026 (Hotel =
+Anand Regency Riverfront) is confirmed in our attendance records, including=
+ Abhishek Maurya's session on Multi-Agent Systems on AWS.
+
+PARTICIPANT ATTENDANCE RECORD:
+- Participant Name: {{FULL_NAME}}
+- Verified Pass ID: {{TICKET_ID}}
+- Registered Email: {{EMAIL}}
+- Check-In Status: Verified Present (04 Dec 2026)
+
+STEPS TO DOWNLOAD YOUR CERTIFICATE:
+1. Open the feedback verification page: https://reinvent.awssbgdhule.in/fee=
+dback
+2. Verify attendance using Pass ID {{TICKET_ID}} or {{EMAIL}}.
+3. Submit the brief form to view and download your Certificate PNG or Lands=
+cape PDF.
+
+Questions? Reach us at info@reinvent.awssbgdhule.in
+AWS re:Invent Watch & Build Party Dhule 2026 =C2=B7 AWS Student Builder Gro=
+up Dhule
+Powered By: Hackmamba | Community Partner: ARIF
+
+------=_Part_AWS_ReInvent_Dhule_2026
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html lang=3D"en" xmlns=3D"http://www.w3.org/1999/xhtml" xmlns:v=3D"urn:sch=
+emas-microsoft-com:vml" xmlns:o=3D"urn:schemas-microsoft-com:office:office"=
+>
+<head>
+  <meta charset=3D"UTF-8">
+  <meta name=3D"viewport" content=3D"width=3Ddevice-width, initial-scale=3D=
+1.0">
+  <meta http-equiv=3D"X-UA-Compatible" content=3D"IE=3Dedge">
+  <meta name=3D"color-scheme" content=3D"dark">
+  <meta name=3D"supported-color-schemes" content=3D"dark">
+  <title>Official Certificate Ready: AWS re:Invent Watch &amp; Build Party =
+Dhule (ID: {{TICKET_ID}})</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPer=
+Inch></o:OfficeDocumentSettings></xml></noscript>
+  <style>table, td, div, h1, p { font-family: Arial, Helvetica, sans-serif =
+!important; }</style>
+  <![endif]-->
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adju=
+st: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-d=
+ecoration: none; }
+    @media only screen and (max-width: 620px) {
+      .container { width: 100% !important; }
+      .px { padding-left: 20px !important; padding-right: 20px !important; =
+}
+      .stack-col { display: block !important; width: 100% !important; paddi=
+ng: 10px 0 !important; }
+    }
+  </style>
+</head>
+<body style=3D"margin:0; padding:0; background-color:#090D16; font-family:-=
+apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, san=
+s-serif; color:#F3F4F6;">
+
+  <!-- Preheader -->
+  <div style=3D"display:none; font-size:1px; line-height:1px; max-height:0;=
+ max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
+    Attendance verified for Pass ID {{TICKET_ID}}. Access your Certificate =
+of Participation for AWS re:Invent Watch &amp; Build Party Dhule 2026.
+  </div>
+
+  <table role=3D"presentation" width=3D"100%" cellspacing=3D"0" cellpadding=
+=3D"0" border=3D"0" bgcolor=3D"#090D16" style=3D"background-color:#090D16;"=
+>
+    <tr>
+      <td align=3D"center" style=3D"padding:30px 15px;">
+
+        <!--[if mso]><table role=3D"presentation" width=3D"600" align=3D"ce=
+nter" cellspacing=3D"0" cellpadding=3D"0" border=3D"0"><tr><td><![endif]-->
+        <table role=3D"presentation" class=3D"container" width=3D"600" cell=
+spacing=3D"0" cellpadding=3D"0" border=3D"0" bgcolor=3D"#0E1526" style=3D"w=
+idth:100%; max-width:600px; background-color:#0E1526; border:1px solid #1E2=
+93B; border-radius:24px;">
+
+          <!-- Rainbow accent bar -->
+          <tr>
+            <td style=3D"border-radius:24px 24px 0 0; overflow:hidden; font=
+-size:0; line-height:0;">
+              <table role=3D"presentation" width=3D"100%" cellspacing=3D"0"=
+ cellpadding=3D"0" border=3D"0">
+                <tr>
+                  <td width=3D"100%" height=3D"5" bgcolor=3D"#3FB1FF" style=
+=3D"height:5px; font-size:0; line-height:0; background:#3FB1FF; background:=
+linear-gradient(90deg, #FF6201 0%, #FF4D8B 28%, #B052FE 54%, #3FB1FF 78%, #=
+6FE751 100%);">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Top Event Logo -->
+          <tr>
+            <td align=3D"center" class=3D"px" style=3D"padding:28px 32px 6p=
+x 32px;">
+              <img src=3D"https://reinvent.awssbgdhule.in/AWS_reinvent-dark=
+.png" alt=3D"AWS re:Invent Dhule 2026" width=3D"230" style=3D"display:block=
+; width:230px; max-width:100%; height:auto; border:0; margin:0 auto;">
+            </td>
+          </tr>
+
+          <!-- Header -->
+          <tr>
+            <td align=3D"center" class=3D"px" style=3D"padding:18px 32px 22=
+px 32px; border-bottom:1px solid #1E293B;">
+              <h1 style=3D"margin:0; font-size:24px; line-height:31px; font=
+-weight:900; color:#FFFFFF; letter-spacing:-0.4px;">
+                Certificate of Participation
+              </h1>
+              <div style=3D"font-size:13px; line-height:19px; color:#94A3B8=
+; margin-top:6px;">
+                AWS re:Invent Watch &amp; Build Party Dhule &middot; 04 Dec=
+ember 2026
+              </div>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td class=3D"px" style=3D"padding:26px 32px 20px 32px;">
+
+              <p style=3D"margin:0 0 12px 0; font-size:16px; line-height:24=
+px; font-weight:700; color:#FFFFFF;">
+                Hello {{FULL_NAME}},
+              </p>
+              <p style=3D"margin:0 0 14px 0; font-size:14px; line-height:22=
+px; color:#CBD5E1;">
+                Your venue check-in at <strong style=3D"color:#FFFFFF;">AWS=
+ re:Invent Watch &amp; Build Party Dhule 2026</strong> (Hotel Anand Regency=
+ Riverfront) is confirmed in our attendance records, including Abhishek Mau=
+rya&rsquo;s session on <em>Multi-Agent Systems on AWS</em>.
+              </p>
+              <p style=3D"margin:0 0 20px 0; font-size:14px; line-height:22=
+px; color:#CBD5E1;">
+                Your Certificate of Participation is ready to generate. Com=
+plete the short post-event feedback verification with your Pass ID below to=
+ download your PNG and PDF certificate.
+              </p>
+
+              <!-- Attendee Record Summary (Transactional) -->
+              <table role=3D"presentation" width=3D"100%" cellspacing=3D"0"=
+ cellpadding=3D"0" border=3D"0" style=3D"margin-bottom:22px; font-size:13px=
+; line-height:18px; border-collapse:collapse;">
+                <tr>
+                  <td style=3D"color:#64748B; padding:9px 0; border-bottom:=
+1px solid #1E293B;">Participant Name:</td>
+                  <td align=3D"right" style=3D"color:#FFFFFF; font-weight:b=
+old; padding:9px 0; border-bottom:1px solid #1E293B;">{{FULL_NAME}}</td>
+                </tr>
+                <tr>
+                  <td style=3D"color:#64748B; padding:9px 0; border-bottom:=
+1px solid #1E293B;">Verified Pass ID:</td>
+                  <td align=3D"right" style=3D"color:#3FB1FF; font-weight:b=
+old; font-family:'Courier New', Courier, monospace; padding:9px 0; border-b=
+ottom:1px solid #1E293B;">{{TICKET_ID}}</td>
+                </tr>
+                <tr>
+                  <td style=3D"color:#64748B; padding:9px 0; border-bottom:=
+1px solid #1E293B;">Registered Email:</td>
+                  <td align=3D"right" style=3D"color:#FFFFFF; padding:9px 0=
+; border-bottom:1px solid #1E293B;">{{EMAIL}}</td>
+                </tr>
+                <tr>
+                  <td style=3D"color:#64748B; padding:9px 0;">Check-In Stat=
+us:</td>
+                  <td align=3D"right" style=3D"color:#05E08A; font-weight:b=
+old; padding:9px 0;">Verified Present (04 Dec 2026)</td>
+                </tr>
+              </table>
+
+              <!-- Instructions Card -->
+              <table role=3D"presentation" width=3D"100%" cellspacing=3D"0"=
+ cellpadding=3D"0" border=3D"0" bgcolor=3D"#0A1220" style=3D"background-col=
+or:#0A1220; border:1px solid #1E293B; border-radius:14px;">
+                <tr>
+                  <td style=3D"padding:18px 20px;">
+                    <div style=3D"font-size:13px; font-weight:bold; color:#=
+FFFFFF; margin-bottom:10px;">
+                      Steps to Download Your Certificate
+                    </div>
+                    <table role=3D"presentation" width=3D"100%" cellspacing=
+=3D"0" cellpadding=3D"0" border=3D"0" style=3D"font-size:13px; line-height:=
+20px; color:#CBD5E1;">
+                      <tr>
+                        <td valign=3D"top" style=3D"width:26px; padding-bot=
+tom:8px; font-family:'Courier New', Courier, monospace; font-weight:bold; c=
+olor:#FF9F1C;">1.</td>
+                        <td style=3D"padding-bottom:8px;">Open the feedback=
+ verification page: <a href=3D"https://reinvent.awssbgdhule.in/feedback" ta=
+rget=3D"_blank" style=3D"color:#3FB1FF; text-decoration:underline;">reinven=
+t.awssbgdhule.in/feedback</a></td>
+                      </tr>
+                      <tr>
+                        <td valign=3D"top" style=3D"width:26px; padding-bot=
+tom:8px; font-family:'Courier New', Courier, monospace; font-weight:bold; c=
+olor:#3FB1FF;">2.</td>
+                        <td style=3D"padding-bottom:8px;">Verify attendance=
+ using Pass ID <strong style=3D"color:#FFFFFF; font-family:'Courier New', C=
+ourier, monospace;">{{TICKET_ID}}</strong> or <strong style=3D"color:#FFFFF=
+F;">{{EMAIL}}</strong>.</td>
+                      </tr>
+                      <tr>
+                        <td valign=3D"top" style=3D"width:26px; font-family=
+:'Courier New', Courier, monospace; font-weight:bold; color:#05E08A;">3.</t=
+d>
+                        <td>Submit the brief form to view and download your=
+ Certificate PNG or Landscape PDF.</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Primary Action Button -->
+              <table role=3D"presentation" cellspacing=3D"0" cellpadding=3D=
+"0" border=3D"0" align=3D"center" style=3D"margin:24px auto 8px auto;">
+                <tr>
+                  <td align=3D"center">
+                    <a href=3D"https://reinvent.awssbgdhule.in/feedback" ta=
+rget=3D"_blank" style=3D"display:inline-block; background-color:#FF9F1C; co=
+lor:#090D16; font-weight:800; font-size:13px; line-height:18px; text-decora=
+tion:none; padding:12px 26px; border-radius:12px;">
+                      Verify Pass &amp; Download Certificate &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align=3D"center" class=3D"px" bgcolor=3D"#090D16" style=3D"=
+padding:24px 32px; background-color:#090D16; border-top:1px solid #1E293B; =
+border-radius:0 0 24px 24px; font-size:11px; line-height:17px; color:#64748=
+B;">
+
+              <div style=3D"font-size:10px; letter-spacing:1.4px; text-tran=
+sform:uppercase; color:#64748B; margin-bottom:10px;">Hosted By</div>
+              <img src=3D"https://reinvent.awssbgdhule.in/AWS_Builder.png" =
+alt=3D"AWS Student Builder Group Dhule" height=3D"60" style=3D"display:bloc=
+k; height:60px; width:auto; max-width:100%; border:0; margin:0 auto 18px au=
+to;">
+
+              <table role=3D"presentation" width=3D"100%" cellspacing=3D"0"=
+ cellpadding=3D"0" border=3D"0" style=3D"border-top:1px solid #1E293B; bord=
+er-bottom:1px solid #1E293B; margin-bottom:16px;">
+                <tr>
+                  <td align=3D"center" valign=3D"top" class=3D"stack-col" w=
+idth=3D"50%" style=3D"padding:16px 12px;">
+                    <div style=3D"font-size:10px; letter-spacing:1.2px; tex=
+t-transform:uppercase; color:#94A3B8; margin-bottom:10px;">Powered By &midd=
+ot; Title Sponsor</div>
+                    <table role=3D"presentation" width=3D"100%" cellspacing=
+=3D"0" cellpadding=3D"0" border=3D"0">
+                      <tr>
+                        <td align=3D"center" valign=3D"middle" height=3D"84=
+" style=3D"height:84px;">
+                          <img src=3D"https://reinvent.awssbgdhule.in/Hackm=
+amba-white.png" alt=3D"Hackmamba" height=3D"46" style=3D"display:block; hei=
+ght:46px; width:auto; max-width:220px; border:0; margin:0 auto;">
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align=3D"center" valign=3D"top" class=3D"stack-col" w=
+idth=3D"50%" style=3D"padding:16px 12px;">
+                    <div style=3D"font-size:10px; letter-spacing:1.2px; tex=
+t-transform:uppercase; color:#94A3B8; margin-bottom:10px;">Community Partne=
+r</div>
+                    <table role=3D"presentation" width=3D"100%" cellspacing=
+=3D"0" cellpadding=3D"0" border=3D"0">
+                      <tr>
+                        <td align=3D"center" valign=3D"middle" height=3D"84=
+" style=3D"height:84px;">
+                          <img src=3D"https://reinvent.awssbgdhule.in/ARIF-=
+white.png" alt=3D"ARIF" height=3D"76" style=3D"display:block; height:76px; =
+width:auto; max-width:220px; border:0; margin:0 auto;">
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <div style=3D"margin-bottom:8px; font-size:12px; color:#94A3B=
+8;">
+                Questions? Reach us at <a href=3D"mailto:info@reinvent.awss=
+bgdhule.in" style=3D"color:#3FB1FF; text-decoration:none; font-weight:bold;=
+">info@reinvent.awssbgdhule.in</a>
+              </div>
+              <div>AWS re:Invent Watch &amp; Build Party Dhule 2026 &middot=
+; AWS Student Builder Group Dhule</div>
+              <div style=3D"margin-top:6px; color:#475569;">
+                This attendance notification was sent to {{EMAIL}} for Pass=
+ ID {{TICKET_ID}}.
+              </div>
+            </td>
+          </tr>
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+
+------=_Part_AWS_ReInvent_Dhule_2026--

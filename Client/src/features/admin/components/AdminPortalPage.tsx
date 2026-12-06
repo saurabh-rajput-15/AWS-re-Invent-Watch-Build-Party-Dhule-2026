@@ -19,12 +19,14 @@ import {
   Camera,
   QrCode,
   PhoneCall,
+  Award,
+  MessageSquare,
+  Star,
 } from 'lucide-react';
 import { Attendee, RegistrationStatus } from '../../../types';
-import { verifyAwsBuilderAlias, BuilderVerificationResult } from '../../registration/services/builderVerifier';
 import { cleanBuilderAlias } from '../../registration/components/Registration';
-import { formatSubmittedDateTime, getTelHref } from '../../../utils/formatters';
-import { AdminService } from '../services/adminService';
+import { formatSubmittedDateTime, formatTitleCaseName, getTelHref } from '../../../utils/formatters';
+import { AdminFeedbackRecord, AdminService } from '../services/adminService';
 
 interface AdminPortalPageProps {
   onNavigateHome: () => void;
@@ -49,18 +51,17 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
   token,
   onLogout,
 }) => {
+  const [activeTab, setActiveTab] = useState<'registrations' | 'feedback'>('registrations');
   const [allRegistrations, setAllRegistrations] = useState<Attendee[]>([]);
+  const [feedbackList, setFeedbackList] = useState<AdminFeedbackRecord[]>([]);
+  const [feedbackSearch, setFeedbackSearch] = useState('');
+  const [isLoadingFeedback, setIsLoadingFeedback] = useState(false);
   const [adminFilter, setAdminFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [adminVerifyMap, setAdminVerifyMap] = useState<Record<string, BuilderVerificationResult>>({});
-  const [isBatchVerifying, setIsBatchVerifying] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(true);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastNotification | null>(null);
   const [isSendingTicketId, setIsSendingTicketId] = useState<string | null>(null);
-  const [showRosterModal, setShowRosterModal] = useState(false);
-  const [rosterInput, setRosterInput] = useState('');
-  const [isSyncingRoster, setIsSyncingRoster] = useState(false);
 
   const showToast = (
     toastData: Omit<ToastNotification, 'id'>,
@@ -108,25 +109,29 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
     setIsLoadingData(false);
   };
 
+  const loadFeedback = async () => {
+    if (!token) return;
+    setIsLoadingFeedback(true);
+    try {
+      const items = await AdminService.getFeedback(token);
+      setFeedbackList(items);
+    } catch (err) {
+      console.warn('Could not fetch feedback from server', err);
+    } finally {
+      setIsLoadingFeedback(false);
+    }
+  };
+
   useEffect(() => {
     loadRegistrations();
+    loadFeedback();
   }, [token]);
 
   const handleUpdateStatus = async (id: string, newStatus: RegistrationStatus) => {
-    // If approving, warn if alias is unverified (404) or missing event RSVP
+    // If approving, warn if saved status shows missing Builder Center RSVP
     if (newStatus === 'approved') {
-      const check = adminVerifyMap[id];
       const item = allRegistrations.find((r) => r.id === id);
-      const isInvalid = check?.status === 'invalid';
-      const isMissingRsvp =
-        (check && check.status === 'valid' && !check.hasEventRegistration) ||
-        (!check && item?.builderCenterStatus === 'not_registered');
-
-      if (isInvalid) {
-        if (!window.confirm(`⚠️ WARNING: @${item?.builderId || id} was NOT found on AWS Builder Center (404 Not Found).\n\nAre you sure you want to approve this unverified applicant?`)) {
-          return;
-        }
-      } else if (isMissingRsvp) {
+      if (item?.builderCenterStatus === 'not_registered') {
         if (!window.confirm(`⚠️ WARNING: @${item?.builderId || id} does not have a confirmed event registration on AWS Builder Center.\n\nAre you sure you want to approve this applicant?`)) {
           return;
         }
@@ -258,40 +263,6 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
     }
   };
 
-  const handleAdminVerifySingle = async (item: Attendee) => {
-    setAdminVerifyMap((prev) => ({
-      ...prev,
-      [item.id]: { status: 'checking', alias: cleanBuilderAlias(item.builderId) },
-    }));
-    const res = await verifyAwsBuilderAlias(item.builderId);
-    setAdminVerifyMap((prev) => ({
-      ...prev,
-      [item.id]: res,
-    }));
-  };
-
-  const handleAdminVerifyAllPending = async () => {
-    setIsBatchVerifying(true);
-    if (token) {
-      try {
-        const results = await AdminService.batchVerify(token);
-        setAdminVerifyMap((prev) => ({ ...prev, ...results }));
-        setIsBatchVerifying(false);
-        return;
-      } catch {
-        // fallback to client-side loop
-      }
-    }
-
-    for (const item of allRegistrations) {
-      if (item.status === 'pending') {
-        const res = await verifyAwsBuilderAlias(item.builderId);
-        setAdminVerifyMap((prev) => ({ ...prev, [item.id]: res }));
-      }
-    }
-    setIsBatchVerifying(false);
-  };
-
   const handleExportCSV = () => {
     const headers = ['ID', 'Full Name', 'Email', 'Phone', 'Builder Alias', 'College', 'Year', 'Why Join', 'Status', 'Registered At'];
     const rows = allRegistrations.map((r) => [
@@ -317,60 +288,52 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
     document.body.removeChild(link);
   };
 
-  const handleDirectLiveSync = async () => {
-    if (!token) {
-      showToast({ title: 'Session Expired', message: 'Admin session expired. Please re-login.', type: 'error' });
-      return;
-    }
-    setIsSyncingRoster(true);
-    try {
-      const res = await AdminService.triggerLiveSync(token);
-      showToast({
-        title: 'Builder Center Synced',
-        message: res.message || `Successfully synced ${res.totalSynced} attendees from AWS Builder Center!`,
-        type: 'success',
-      });
-      setShowRosterModal(false);
-      await loadRegistrations();
-    } catch (err: any) {
-      showToast({ title: 'Live Sync Failed', message: err.message || 'Error syncing AWS roster', type: 'error' });
-    } finally {
-      setIsSyncingRoster(false);
-    }
-  };
-
-  const handleSyncRoster = async () => {
-    if (!token) {
-      showToast({ title: 'Session Expired', message: 'Admin session expired. Please re-login.', type: 'error' });
-      return;
-    }
-    const lines = rosterInput
-      .split(/[\n,]+/)
-      .map((s) => cleanBuilderAlias(s))
-      .filter((s) => s.length > 0);
-
-    if (lines.length === 0) {
-      alert('Please enter at least one AWS Builder Center alias.');
-      return;
-    }
-
-    setIsSyncingRoster(true);
-    try {
-      const items = lines.map((builderId) => ({ builderId }));
-      const res = await AdminService.importBuilderCenterAttendees(token, items);
-      showToast({
-        title: 'Roster Synced',
-        message: res.message || `Successfully synced ${res.count} attendees to database!`,
-        type: 'success',
-      });
-      setShowRosterModal(false);
-      setRosterInput('');
-      await loadRegistrations();
-    } catch (err: any) {
-      showToast({ title: 'Sync Failed', message: err.message || 'Error importing roster', type: 'error' });
-    } finally {
-      setIsSyncingRoster(false);
-    }
+  const handleExportFeedbackCSV = () => {
+    const headers = [
+      'Certificate ID',
+      'Pass ID',
+      'Full Name',
+      'Email',
+      'Builder ID',
+      'College',
+      'Overall Rating',
+      'Session Rating',
+      'Organization Rating',
+      'Favorite Part',
+      'Key Takeaway',
+      'Improvements',
+      'Testimonial',
+      'Would Recommend',
+      'Future Events',
+      'Issued At',
+    ];
+    const rows = feedbackList.map((f) => [
+      f.certificateId,
+      f.registrationId,
+      `"${formatTitleCaseName(f.fullName).replace(/"/g, '""')}"`,
+      f.email,
+      f.builderId,
+      `"${(f.college || '').replace(/"/g, '""')}"`,
+      f.overallRating,
+      f.sessionRating,
+      f.organizationRating,
+      `"${(f.favoritePart || '').replace(/"/g, '""')}"`,
+      `"${(f.keyTakeaway || '').replace(/"/g, '""')}"`,
+      `"${(f.improvements || '').replace(/"/g, '""')}"`,
+      `"${(f.testimonial || '').replace(/"/g, '""')}"`,
+      f.wouldRecommend ? 'Yes' : 'No',
+      f.interestedFutureEvents ? 'Yes' : 'No',
+      f.certificateIssuedAt || '',
+    ]);
+    const csvContent = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `aws_reinvent_feedback_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const filteredRegistrations = allRegistrations.filter((r) => {
@@ -388,6 +351,36 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
   const pendingCount = allRegistrations.filter((r) => r.status === 'pending').length;
   const approvedCount = allRegistrations.filter((r) => r.status === 'approved').length;
   const rejectedCount = allRegistrations.filter((r) => r.status === 'rejected').length;
+
+  const filteredFeedback = feedbackList.filter((f) => {
+    const q = feedbackSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      f.fullName.toLowerCase().includes(q) ||
+      f.email.toLowerCase().includes(q) ||
+      f.builderId.toLowerCase().includes(q) ||
+      f.college.toLowerCase().includes(q) ||
+      f.certificateId.toLowerCase().includes(q) ||
+      f.registrationId.toLowerCase().includes(q) ||
+      f.favoritePart.toLowerCase().includes(q) ||
+      (f.keyTakeaway || '').toLowerCase().includes(q) ||
+      (f.improvements || '').toLowerCase().includes(q) ||
+      (f.testimonial || '').toLowerCase().includes(q)
+    );
+  });
+
+  const avgOverall =
+    feedbackList.length > 0
+      ? (feedbackList.reduce((sum, f) => sum + Number(f.overallRating || 0), 0) / feedbackList.length).toFixed(1)
+      : '—';
+  const avgSession =
+    feedbackList.length > 0
+      ? (feedbackList.reduce((sum, f) => sum + Number(f.sessionRating || 0), 0) / feedbackList.length).toFixed(1)
+      : '—';
+  const recommendPct =
+    feedbackList.length > 0
+      ? `${Math.round((feedbackList.filter((f) => f.wouldRecommend).length / feedbackList.length) * 100)}%`
+      : '—';
 
   return (
     <div className="min-h-screen bg-[#090D16] text-[#F3F4F6] selection:bg-aws-purple/30 selection:text-white flex flex-col">
@@ -431,11 +424,14 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
             </button>
 
             <button
-              onClick={loadRegistrations}
-              title="Refresh registrations from server"
+              onClick={() => {
+                loadRegistrations();
+                loadFeedback();
+              }}
+              title="Refresh registrations and feedback from server"
               className="p-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-700 transition cursor-pointer"
             >
-              <RefreshCw className={`h-4 w-4 ${isLoadingData ? 'animate-spin text-aws-blue' : ''}`} />
+              <RefreshCw className={`h-4 w-4 ${isLoadingData || isLoadingFeedback ? 'animate-spin text-aws-blue' : ''}`} />
             </button>
             {onLogout && (
               <button
@@ -450,110 +446,205 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
         </div>
       </header>
 
-      {/* Sticky Dock: Top Stats Strip & Action Toolbar */}
+      {/* Sticky Dock: Mode Tabs, Top Stats Strip & Action Toolbar */}
       <div className="sticky top-16 z-30 w-full border-b border-slate-800/80 bg-[#090D16]/95 backdrop-blur-xl shadow-xl shadow-black/40">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-3">
-          {/* Top Stats Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-            <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] sm:text-xs font-mono uppercase text-slate-400">Total Applications</span>
-                <Users className="h-4 w-4 text-aws-blue" />
-              </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-white mt-1 font-mono">
-                {allRegistrations.length}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] sm:text-xs font-mono uppercase text-aws-orange">Pending Review</span>
-                <Clock className="h-4 w-4 text-aws-orange" />
-              </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-aws-orange mt-1 font-mono">
-                {pendingCount}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] sm:text-xs font-mono uppercase text-aws-green">Approved Passes</span>
-                <CheckCircle2 className="h-4 w-4 text-aws-green" />
-              </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-aws-green mt-1 font-mono">
-                {approvedCount}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] sm:text-xs font-mono uppercase text-rose-400">Rejected</span>
-                <XCircle className="h-4 w-4 text-rose-400" />
-              </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1 font-mono">
-                {rejectedCount}
-              </div>
-            </div>
-          </div>
-
-          {/* Action Toolbar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0E1526]/90 p-3 sm:p-4 rounded-xl border border-slate-800 shadow-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 sm:flex-initial">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-                <input
-                  type="text"
-                  placeholder="Search applicant, alias, email, college..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-[#090D16] pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-aws-purple focus:outline-none w-full sm:w-64"
-                />
-              </div>
-
-              <div className="flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs">
-                {(['all', 'pending', 'approved', 'rejected'] as const).map((filter) => (
-                  <button
-                    key={filter}
-                    onClick={() => setAdminFilter(filter)}
-                    className={`px-3 py-1 rounded-md capitalize font-medium transition cursor-pointer ${
-                      adminFilter === filter
-                        ? 'bg-aws-purple text-[#090D16] font-bold shadow-sm'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {filter}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
+          {/* Primary Section Tabs */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs">
               <button
-                onClick={handleAdminVerifyAllPending}
-                disabled={isBatchVerifying || pendingCount === 0}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-300 transition disabled:opacity-40 cursor-pointer"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${isBatchVerifying ? 'animate-spin' : ''}`} />
-                <span>{isBatchVerifying ? 'Verifying...' : `Verify Pending (${pendingCount})`}</span>
-              </button>
-
-              <button
-                onClick={() => setShowRosterModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-aws-blue/40 bg-aws-blue/10 hover:bg-aws-blue/20 px-3 py-1.5 text-xs font-semibold text-aws-blue transition cursor-pointer"
+                onClick={() => setActiveTab('registrations')}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition cursor-pointer ${
+                  activeTab === 'registrations'
+                    ? 'bg-aws-purple text-[#090D16] font-bold shadow-sm'
+                    : 'text-slate-300 hover:text-white'
+                }`}
               >
                 <Users className="h-3.5 w-3.5" />
-                <span>Sync Builder Center</span>
+                <span>Registrations ({allRegistrations.length})</span>
               </button>
-
               <button
-                onClick={handleExportCSV}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 transition cursor-pointer"
+                onClick={() => setActiveTab('feedback')}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition cursor-pointer ${
+                  activeTab === 'feedback'
+                    ? 'bg-aws-orange text-[#090D16] font-bold shadow-sm'
+                    : 'text-slate-300 hover:text-white'
+                }`}
               >
-                <Download className="h-3.5 w-3.5" />
-                <span>Export CSV</span>
+                <MessageSquare className="h-3.5 w-3.5" />
+                <span>Feedback &amp; Certificates ({feedbackList.length})</span>
               </button>
             </div>
           </div>
+
+          {activeTab === 'registrations' ? (
+            <>
+              {/* Top Stats Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-slate-400">Total Applications</span>
+                    <Users className="h-4 w-4 text-aws-blue" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-white mt-1 font-mono">
+                    {allRegistrations.length}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-aws-orange">Pending Review</span>
+                    <Clock className="h-4 w-4 text-aws-orange" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-aws-orange mt-1 font-mono">
+                    {pendingCount}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-aws-green">Approved Passes</span>
+                    <CheckCircle2 className="h-4 w-4 text-aws-green" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-aws-green mt-1 font-mono">
+                    {approvedCount}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-rose-400">Rejected</span>
+                    <XCircle className="h-4 w-4 text-rose-400" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1 font-mono">
+                    {rejectedCount}
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Toolbar */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0E1526]/90 p-3 sm:p-4 rounded-xl border border-slate-800 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative flex-1 sm:flex-initial">
+                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+                    <input
+                      type="text"
+                      placeholder="Search applicant, alias, email, college..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="rounded-lg border border-slate-700 bg-[#090D16] pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-aws-purple focus:outline-none w-full sm:w-64"
+                    />
+                  </div>
+
+                  <div className="flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-xs">
+                    {(['all', 'pending', 'approved', 'rejected'] as const).map((filter) => (
+                      <button
+                        key={filter}
+                        onClick={() => setAdminFilter(filter)}
+                        className={`px-3 py-1 rounded-md capitalize font-medium transition cursor-pointer ${
+                          adminFilter === filter
+                            ? 'bg-aws-purple text-[#090D16] font-bold shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {filter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    onClick={handleExportCSV}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 transition cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Export CSV</span>
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Feedback Stats Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-slate-400">Responses &amp; Certs</span>
+                    <Award className="h-4 w-4 text-aws-orange" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-white mt-1 font-mono">
+                    {feedbackList.length}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-aws-orange">Avg Overall</span>
+                    <Star className="h-4 w-4 text-aws-orange" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-aws-orange mt-1 font-mono">
+                    {avgOverall} / 5
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-aws-blue">Keynote Rating</span>
+                    <Star className="h-4 w-4 text-aws-blue" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-aws-blue mt-1 font-mono">
+                    {avgSession} / 5
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-800 bg-[#0E1526]/90 p-3 sm:p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] sm:text-xs font-mono uppercase text-aws-green">Recommend</span>
+                    <CheckCircle2 className="h-4 w-4 text-aws-green" />
+                  </div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-aws-green mt-1 font-mono">
+                    {recommendPct}
+                  </div>
+                </div>
+              </div>
+
+              {/* Feedback Toolbar */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#0E1526]/90 p-3 sm:p-4 rounded-xl border border-slate-800 shadow-sm">
+                <div className="relative flex-1 sm:max-w-md">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+                  <input
+                    type="text"
+                    placeholder="Search feedback by name, email, cert ID, takeaway..."
+                    value={feedbackSearch}
+                    onChange={(e) => setFeedbackSearch(e.target.value)}
+                    className="rounded-lg border border-slate-700 bg-[#090D16] pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-aws-orange focus:outline-none w-full"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <a
+                    href="/feedback"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-aws-orange/40 bg-aws-orange/10 hover:bg-aws-orange/20 px-3 py-1.5 text-xs font-semibold text-aws-orange transition"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>Open /feedback</span>
+                  </a>
+
+                  <button
+                    onClick={handleExportFeedbackCSV}
+                    disabled={feedbackList.length === 0}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 transition disabled:opacity-40 cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Export Feedback CSV</span>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -567,8 +658,98 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
             </div>
           )}
 
-          {/* Applicant Cards / Table */}
-          <div className="rounded-xl border border-slate-800 bg-[#0E1526] overflow-hidden">
+          {activeTab === 'feedback' ? (
+            <div className="rounded-xl border border-slate-800 bg-[#0E1526] overflow-hidden">
+              {isLoadingFeedback ? (
+                <div className="py-12 text-center text-slate-400 text-sm">
+                  Loading submitted feedback responses...
+                </div>
+              ) : filteredFeedback.length === 0 ? (
+                <div className="py-12 text-center text-slate-500 text-sm">
+                  {feedbackList.length === 0
+                    ? 'No feedback responses have been submitted yet.'
+                    : 'No feedback responses match your current search query.'}
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-800/80">
+                  {filteredFeedback.map((fb) => (
+                    <div key={fb.certificateId} className="p-4 sm:p-5 hover:bg-slate-900/40 transition space-y-3">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-aws-green">{fb.certificateId}</span>
+                            <h3 className="text-sm font-semibold text-white">{formatTitleCaseName(fb.fullName)}</h3>
+                            <span className="font-mono text-[11px] text-aws-blue">({fb.registrationId})</span>
+                            {fb.createdAt && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900/90 border border-slate-800 text-[11px] font-mono text-slate-300">
+                                <Clock className="h-3 w-3 text-aws-purple" />
+                                <span>{formatSubmittedDateTime(fb.createdAt)}</span>
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span>{fb.email}</span>
+                            <span>•</span>
+                            <span className="font-mono text-aws-purple">@{fb.builderId}</span>
+                            <span>•</span>
+                            <span>{fb.college}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs font-mono font-bold text-aws-orange">
+                            Overall {fb.overallRating}/5
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-aws-blue/15 border border-aws-blue/30 text-xs font-mono font-semibold text-aws-blue">
+                            Keynote {fb.sessionRating}/5
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200">
+                            Org {fb.organizationRating}/5
+                          </span>
+                          <a
+                            href={`/feedback?cert=${encodeURIComponent(fb.certificateId)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition"
+                          >
+                            <Award className="h-3.5 w-3.5" />
+                            <span>View Cert</span>
+                          </a>
+                        </div>
+                      </div>
+
+                      <div className="rounded-lg border border-slate-800/80 bg-[#090D16]/70 p-3 space-y-1.5 text-xs text-slate-300">
+                        <p>
+                          <strong className="text-white">Highlight:</strong> {fb.favoritePart}
+                        </p>
+                        {fb.keyTakeaway && (
+                          <p>
+                            <strong className="text-white">Key Takeaway:</strong> {fb.keyTakeaway}
+                          </p>
+                        )}
+                        {fb.improvements && (
+                          <p>
+                            <strong className="text-white">Suggestions:</strong> {fb.improvements}
+                          </p>
+                        )}
+                        {fb.testimonial && (
+                          <p className="text-amber-200/95">
+                            <strong className="text-white">Testimonial:</strong> &ldquo;{fb.testimonial}&rdquo;
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-3 pt-1 font-mono text-[11px] text-slate-400">
+                          <span>Recommend: <strong className={fb.wouldRecommend ? 'text-aws-green' : 'text-rose-400'}>{fb.wouldRecommend ? 'Yes' : 'No'}</strong></span>
+                          <span>Future Workshops: <strong className={fb.interestedFutureEvents ? 'text-aws-green' : 'text-slate-400'}>{fb.interestedFutureEvents ? 'Yes' : 'No'}</strong></span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            /* Applicant Cards / Table */
+            <div className="rounded-xl border border-slate-800 bg-[#0E1526] overflow-hidden">
             {filteredRegistrations.length === 0 ? (
               <div className="py-12 text-center text-slate-500 text-sm">
                 No registration records match the current filter or search criteria.
@@ -576,7 +757,6 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
             ) : (
               <div className="divide-y divide-slate-800/80">
                 {filteredRegistrations.map((item) => {
-                  const check = adminVerifyMap[item.id];
                   const cleanAlias = cleanBuilderAlias(item.builderId);
 
                   return (
@@ -635,7 +815,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                           <span>{item.college} ({item.year || 'Student'})</span>
                         </div>
 
-                        {/* Builder Alias & Live Verification Result */}
+                        {/* Builder Alias & Saved Status */}
                         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
                           <span className="text-slate-500">Builder Alias:</span>
                           <a
@@ -648,51 +828,17 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
                             <ExternalLink className="h-3 w-3" />
                           </a>
 
-                          <button
-                            onClick={() => handleAdminVerifySingle(item)}
-                            className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700 cursor-pointer"
-                          >
-                            <RefreshCw className={`h-2.5 w-2.5 ${check?.status === 'checking' ? 'animate-spin' : ''}`} />
-                            <span>Verify live</span>
-                          </button>
-
-                          {check && check.status === 'valid' && (
-                            <>
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                <CheckCircle2 className="h-3 w-3" />
-                                <span>Profile: {check.displayName}</span>
-                              </span>
-                              {check.hasEventRegistration ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
-                                  <span>✓ Confirmed on AWS Event</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">
-                                  <AlertTriangle className="h-3 w-3" />
-                                  <span>Missing Event RSVP</span>
-                                </span>
-                              )}
-                            </>
-                          )}
-
-                          {!check && item.builderCenterVerified && (
+                          {item.builderCenterVerified && (
                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
                               <CheckCircle2 className="h-3 w-3" />
                               <span>✓ Confirmed on AWS Event</span>
                             </span>
                           )}
 
-                          {!check && item.builderCenterStatus === 'not_registered' && (
+                          {!item.builderCenterVerified && item.builderCenterStatus === 'not_registered' && (
                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">
                               <AlertTriangle className="h-3 w-3" />
                               <span>Missing Event RSVP</span>
-                            </span>
-                          )}
-
-                          {check && check.status === 'invalid' && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
-                              <AlertTriangle className="h-3 w-3" />
-                              <span>Not Found (404)</span>
                             </span>
                           )}
                         </div>
@@ -775,6 +921,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
               </div>
             )}
           </div>
+          )}
         </div>
       </main>
 
@@ -839,96 +986,6 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
             <X className="h-4 w-4" />
           </button>
         </aside>
-      )}
-
-      {/* Sync Builder Center Roster Modal */}
-      {showRosterModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-2xl border border-slate-800 bg-[#0E1526] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <div className="flex items-center gap-2.5">
-                <div className="rounded-lg bg-aws-blue/15 p-2 text-aws-blue">
-                  <Users className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">Sync AWS Builder Center Roster</h3>
-                  <p className="text-xs text-slate-400">Import attendees registered for the event</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowRosterModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* 1-Click Autonomous Live API Sync (Strategy 1) */}
-            <div className="p-3.5 rounded-xl bg-linear-to-r from-aws-blue/10 via-[#0C1222] to-aws-green/10 border border-aws-blue/30 space-y-2.5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <span>⚡ Autonomous Live API Sync</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold">500+ Auto-Paging</span>
-                  </h4>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
-                    Fetches all approved members and pending join requests directly from AWS via internal API in seconds.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={isSyncingRoster}
-                onClick={handleDirectLiveSync}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-linear-to-r from-aws-blue to-aws-green hover:opacity-95 text-slate-950 px-3.5 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-50 shadow-md"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${isSyncingRoster ? 'animate-spin' : ''}`} />
-                <span>{isSyncingRoster ? 'Syncing All Pages from AWS...' : 'Fetch All from AWS Builder Center Now'}</span>
-              </button>
-            </div>
-
-            <div className="relative flex py-1 items-center">
-              <div className="grow border-t border-slate-800"></div>
-              <span className="shrink mx-2 text-[10px] uppercase font-mono text-slate-500">Or Manually Paste Aliases</span>
-              <div className="grow border-t border-slate-800"></div>
-            </div>
-
-            <div className="space-y-2 text-xs text-slate-300">
-              <p>
-                Paste the AWS Builder Center aliases of attendees who have registered/RSVP'd for the event on AWS Builder Center.
-              </p>
-              <p className="text-slate-400 text-[11px]">
-                Separate by newlines or commas (e.g. <span className="font-mono text-emerald-400">saurabhrajput, agentviru, andrewbrown</span>).
-              </p>
-              <textarea
-                rows={6}
-                value={rosterInput}
-                onChange={(e) => setRosterInput(e.target.value)}
-                placeholder="saurabhrajput&#10;agentviru&#10;andrewbrown"
-                className="w-full rounded-xl border border-slate-700 bg-[#090D16] p-3 text-xs text-white placeholder-slate-500 focus:border-aws-blue focus:outline-none font-mono"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-              <button
-                type="button"
-                onClick={() => setShowRosterModal(false)}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={isSyncingRoster || !rosterInput.trim()}
-                onClick={handleSyncRoster}
-                className="inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-aws-blue to-aws-green px-4 py-2 text-xs font-bold text-slate-950 hover:opacity-95 disabled:opacity-50 transition cursor-pointer"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${isSyncingRoster ? 'animate-spin' : ''}`} />
-                <span>{isSyncingRoster ? 'Syncing...' : 'Sync to Cloud Database'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );

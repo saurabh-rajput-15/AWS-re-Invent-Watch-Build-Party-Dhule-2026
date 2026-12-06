@@ -1,6 +1,27 @@
 import { Attendee, RegistrationStatus } from '../../../types';
 import { apiUrl } from '../../../utils/api';
 
+export interface AdminFeedbackRecord {
+  id?: number;
+  registrationId: string;
+  certificateId: string;
+  fullName: string;
+  email: string;
+  builderId: string;
+  college: string;
+  overallRating: number;
+  sessionRating: number;
+  organizationRating: number;
+  favoritePart: string;
+  keyTakeaway?: string;
+  improvements?: string;
+  testimonial?: string;
+  wouldRecommend: boolean;
+  interestedFutureEvents: boolean;
+  certificateIssuedAt: string;
+  createdAt?: string;
+}
+
 export interface AdminLoginResponse {
   success: boolean;
   message?: string;
@@ -139,6 +160,17 @@ export class AdminService {
       throw new Error(data.message || 'Failed to import attendees');
     }
     return data;
+  }
+
+  public static async getFeedback(token: string): Promise<AdminFeedbackRecord[]> {
+    const res = await fetch(apiUrl('/api/admin/feedback'), {
+      headers: this.getHeaders(token),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || 'Failed to fetch event feedback');
+    }
+    return data.feedback || [];
   }
 }
 

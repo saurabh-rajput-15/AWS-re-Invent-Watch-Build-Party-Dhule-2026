@@ -140,12 +140,14 @@ class RegistrationsService {
   }
 
   public async getById(id: string): Promise<Attendee | undefined> {
+    const cleanId = id.trim();
+    if (!cleanId) return undefined;
     if (supabase) {
       try {
         const { data, error } = await supabase
           .from('registrations')
           .select('*')
-          .eq('id', id)
+          .ilike('id', cleanId)
           .maybeSingle();
 
         if (!error && data) {
@@ -155,7 +157,7 @@ class RegistrationsService {
         console.error('❌ Supabase getById failed:', err.message);
       }
     }
-    return this.inMemoryRegistrations.find((r) => r.id === id);
+    return this.inMemoryRegistrations.find((r) => r.id.toLowerCase() === cleanId.toLowerCase());
   }
 
   public async getByEmail(email: string): Promise<Attendee | undefined> {
@@ -408,65 +410,32 @@ class RegistrationsService {
     };
   }
 
-  public async verifyAwsBuilderAlias(alias: string, force = false) {
+  public async verifyAwsBuilderAlias(alias: string, _force = false) {
     const clean = alias.replace(/^@/, '').trim().toLowerCase();
     if (!clean) {
       return { status: 'idle', alias: '', error: 'Alias is required' };
     }
 
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-      const response = await fetch('https://api.builder.aws.com/ums/getProfileByAlias', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: 'https://builder.aws.com',
-          Referer: 'https://builder.aws.com/',
-        },
-        body: JSON.stringify({ alias: clean }),
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
-
-      if (response.status === 200) {
-        const data = (await response.json()) as any;
-        const basic = data?.profile?.basicInfo;
-        const programs = (data?.profile?.awsPrograms || [])
-          .map((p: any) => p?.programName || p?.category || '')
-          .filter(Boolean);
-
-        // Check live event RSVP/request on Builder Center
-        const eventCheck = await builderCenterAgentService.checkEventRegistration(clean, force);
-
-        return {
-          status: 'valid' as const,
-          alias: clean,
-          displayName: basic?.displayName || clean,
-          avatar: basic?.avatar,
-          bio: basic?.bio,
-          programs,
-          hasEventRegistration: eventCheck.isRegistered,
-          eventRegistrationStatus: eventCheck.isRegistered ? ('registered_on_builder_center' as const) : ('not_registered' as const),
-          message: eventCheck.isRegistered
-            ? 'We found that you have registered on Builder Center!'
-            : "We couldn't find your registration on AWS Builder Center for this event. Please register first on the Builder Center, then come back here.",
-        };
-      }
-
+    // Builder Center live fetching disabled post-event: read cached registration records only
+    const eventCheck = await builderCenterAgentService.checkEventRegistration(clean, false);
+    if (eventCheck.isRegistered) {
       return {
-        status: 'invalid',
+        status: 'valid' as const,
         alias: clean,
-        error: 'No profile found on AWS Builder Center (404)',
-      };
-    } catch (err: any) {
-      return {
-        status: 'invalid',
-        alias: clean,
-        error: `Could not verify: ${err.message || 'Network error'}`,
+        displayName: eventCheck.displayName || clean,
+        hasEventRegistration: true,
+        eventRegistrationStatus: 'registered_on_builder_center' as const,
+        message: 'Verified from archived Builder Center cache.',
       };
     }
+
+    return {
+      status: 'invalid' as const,
+      alias: clean,
+      hasEventRegistration: false,
+      eventRegistrationStatus: 'not_registered' as const,
+      error: 'Builder Center fetching is disabled (post-event).',
+    };
   }
 }
 

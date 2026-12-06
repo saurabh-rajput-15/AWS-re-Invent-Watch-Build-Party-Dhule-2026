@@ -12,6 +12,7 @@ const ENV_FILE = path.resolve(__dirname, '../../.env');
 
 const EVENT_ID = 'c8a38d77-8262-34c4-b744-ea8dfb7b35a6';
 const SYSTEM_SESSION_KEY = '__agent_session__';
+const BUILDER_CENTER_FETCH_ENABLED = false;
 
 export interface BuilderCenterAttendeeRecord {
   id?: string;
@@ -53,7 +54,6 @@ class BuilderCenterAgentService {
 
   private async init(): Promise<void> {
     await this.loadCacheFromDatabase();
-    await this.loadSession();
   }
 
   public getLastSyncTime(): number {
@@ -274,7 +274,7 @@ class BuilderCenterAgentService {
    * Completely programmatic: zero human interaction required.
    */
   public async refreshAwsSession(force = false): Promise<boolean> {
-    if (this.isRefreshingSession) {
+    if (!BUILDER_CENTER_FETCH_ENABLED || this.isRefreshingSession) {
       return false;
     }
 
@@ -356,6 +356,12 @@ class BuilderCenterAgentService {
   public startPeriodicScan(intervalMs = 5 * 60 * 1000): void {
     if (this.periodicTimer) {
       clearInterval(this.periodicTimer);
+      this.periodicTimer = null;
+    }
+
+    if (!BUILDER_CENTER_FETCH_ENABLED) {
+      console.log('ℹ️ [Agent Service] Builder Center background fetching is disabled (post-event).');
+      return;
     }
 
     console.log(`⏱️ [Agent Service] Autonomous scanner active: syncing every ${Math.round(intervalMs / 60000)} minutes.`);
@@ -450,6 +456,9 @@ class BuilderCenterAgentService {
    * If found, immediately persists that attendee record into Supabase & in-memory cache.
    */
   public async fetchRequestedAliasLive(rawAlias: string): Promise<CheckRegistrationResult> {
+    if (!BUILDER_CENTER_FETCH_ENABLED) {
+      return { isRegistered: false, source: 'none' };
+    }
     const alias = rawAlias.trim().toLowerCase().replace(/^@/, '');
     if (!alias || alias === SYSTEM_SESSION_KEY) {
       return { isRegistered: false, source: 'none' };
@@ -657,6 +666,14 @@ class BuilderCenterAgentService {
   public async syncRosterFromBuilderCenter(
     triggerReason = 'manual'
   ): Promise<{ success: boolean; totalSynced: number; message: string }> {
+    if (!BUILDER_CENTER_FETCH_ENABLED) {
+      return {
+        success: false,
+        totalSynced: 0,
+        message: 'Builder Center fetching is disabled (post-event).',
+      };
+    }
+
     if (this.isSyncInProgress) {
       return { success: false, totalSynced: 0, message: 'Sync already in progress' };
     }
@@ -811,6 +828,13 @@ class BuilderCenterAgentService {
   public async approveBuilderOnAws(
     rawAlias: string
   ): Promise<{ success: boolean; message: string; actionTaken: 'approved' | 'already_member' | 'not_found' | 'error' }> {
+    if (!BUILDER_CENTER_FETCH_ENABLED) {
+      return {
+        success: false,
+        message: 'Builder Center fetching is disabled (post-event).',
+        actionTaken: 'error',
+      };
+    }
     const alias = rawAlias.trim().toLowerCase().replace(/^@/, '');
     if (!alias || alias === SYSTEM_SESSION_KEY) {
       return { success: false, message: 'Invalid alias', actionTaken: 'error' };

@@ -18,6 +18,7 @@ router.post('/checkin', requireScannerOrAdminAuth, AdminController.checkIn);
 
 // Protected organizer-only endpoints (Strictly requires ADMIN_KEY)
 router.get('/registrations', requireAdminAuth, AdminController.getRegistrations);
+router.get('/feedback', requireAdminAuth, AdminController.getFeedback);
 router.patch('/registrations/:id/status', requireAdminAuth, AdminController.updateRegistrationStatus);
 router.post('/registrations/:id/resend-ticket', requireAdminAuth, AdminController.resendTicket);
 router.delete('/registrations/:id', requireAdminAuth, AdminController.deleteRegistration);

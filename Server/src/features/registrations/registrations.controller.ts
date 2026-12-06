@@ -3,48 +3,11 @@ import { registrationsService } from './registrations.service.js';
 import { generateTicketQr } from '../../services/email.service.js';
 
 export class RegistrationsController {
-  public static async create(req: Request, res: Response): Promise<void> {
-    const { fullName, email, phone, builderId, college, year, skillLevel, interestTrack, whyJoin } = req.body;
-
-    if (!fullName || !email || !phone || !builderId || !college) {
-      res.status(400).json({ success: false, message: 'Missing required registration fields' });
-      return;
-    }
-
-    const cleanPhone = String(phone).replace(/\D/g, '');
-    if (cleanPhone.length !== 10) {
-      res.status(400).json({ success: false, message: 'Please provide a valid 10-digit mobile number' });
-      return;
-    }
-
-    try {
-      const attendee = await registrationsService.create({
-        fullName,
-        email,
-        phone: cleanPhone,
-        builderId,
-        college,
-        year,
-        skillLevel,
-        interestTrack,
-        whyJoin,
-      });
-
-      // NOTE: Only confirmation email is sent when attendee is approved by admin (sendRegistrationReceivedEmail disabled per requirement)
-
-      res.status(201).json({
-        success: true,
-        message: 'Registration submitted successfully',
-        attendee,
-      });
-    } catch (err: any) {
-      console.warn(`❌ Registration rejected for alias "${builderId}":`, err.message);
-      const isDuplicate = err.message && (err.message.includes('already registered') || err.message.includes('already exists'));
-      res.status(isDuplicate ? 409 : 400).json({
-        success: false,
-        message: err.message || 'Registration rejected',
-      });
-    }
+  public static async create(_req: Request, res: Response): Promise<void> {
+    res.status(410).json({
+      success: false,
+      message: 'Registrations are closed. AWS re:Invent Watch & Build Party Dhule 2026 concluded on 04 December 2026.',
+    });
   }
 
   public static async getByEmail(req: Request, res: Response): Promise<void> {

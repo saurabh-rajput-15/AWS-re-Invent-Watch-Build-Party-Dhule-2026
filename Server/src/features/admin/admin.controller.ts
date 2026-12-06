@@ -5,6 +5,7 @@ import { registrationsService, RegistrationStatus } from '../registrations/regis
 import { sendTicketApprovedEmail } from '../../services/email.service.js';
 
 import { builderCenterAgentService } from '../../services/builderCenterAgent.service.js';
+import { feedbackService } from '../feedback/feedback.service.js';
 
 export class AdminController {
   public static async login(req: Request, res: Response): Promise<void> {
@@ -64,6 +65,15 @@ export class AdminController {
     });
   }
 
+  public static async getFeedback(_req: Request, res: Response): Promise<void> {
+    const feedback = await feedbackService.getAllFeedback();
+    res.json({
+      success: true,
+      feedback,
+      count: feedback.length,
+    });
+  }
+
   public static async updateRegistrationStatus(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
     const { status, reviewedBy } = req.body;
@@ -80,21 +90,11 @@ export class AdminController {
     }
 
     // Automatically send Confirmed QR Ticket Pass via Brevo when attendee is approved
-    let awsApproval: any = null;
+    const awsApproval: any = null;
     if (status === 'approved') {
       sendTicketApprovedEmail(updated).catch((err) => {
         console.error(`Failed to dispatch approved ticket email for ${updated.id}:`, err);
       });
-
-      // Automatically approve the attendee on AWS Builder Center
-      if (updated.builderId) {
-        try {
-          awsApproval = await builderCenterAgentService.approveBuilderOnAws(updated.builderId);
-        } catch (err: any) {
-          console.warn(`[Admin Controller] AWS approval error for @${updated.builderId}:`, err.message);
-          awsApproval = { success: false, message: err.message, actionTaken: 'error' };
-        }
-      }
     }
 
     const message =

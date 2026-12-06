@@ -1,22 +1,25 @@
-import React, { useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Attendee } from '../../../types';
-import { Registration } from './Registration';
-import { Footer } from '../../../components/Footer';
+import React, { useEffect } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  CalendarCheck,
+  Ticket,
+} from "lucide-react";
+import { Attendee } from "../../../types";
+import { Footer } from "../../../components/Footer";
 
 interface RegistrationPageProps {
-  attendee: Attendee | null;
-  onRegisterSuccess: (attendee: Attendee) => void;
+  attendee?: Attendee | null;
+  onRegisterSuccess?: (attendee: Attendee) => void;
   onNavigateHome: () => void;
 }
 
 export const RegistrationPage: React.FC<RegistrationPageProps> = ({
-  attendee,
-  onRegisterSuccess,
   onNavigateHome,
 }) => {
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   return (
@@ -41,7 +44,6 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 text-aws-blue" />
               <span>Back to Event</span>
             </a>
-           
           </div>
 
           <a
@@ -74,9 +76,57 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1">
-        <Registration attendee={attendee} onRegisterSuccess={onRegisterSuccess} />
+      {/* Main Content Area: Event Over / Registrations Closed */}
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div className="w-full max-w-2xl rounded-3xl border border-white/10 bg-[#0E131D] p-7 sm:p-10 text-center shadow-2xl">
+          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-aws-orange/30 bg-aws-orange/10 px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-aws-orange">
+            <CalendarCheck className="h-4 w-4" />
+            Event Concluded · 04 Dec 2026
+          </div>
+
+          <h1 className="mt-5 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Registrations Are{" "}
+            <span className="bg-linear-to-r from-[#3FB1FF] via-[#FF57E8] to-[#FF9F1C] bg-clip-text text-transparent">
+              Now Closed
+            </span>
+          </h1>
+
+          <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mx-auto">
+            <strong className="text-white">
+              AWS re:Invent Watch &amp; Build Party Dhule 2026
+            </strong>{" "}
+            has officially concluded! Thank you to everyone who joined us at
+            Hotel Anand Regency Riverfront.
+          </p>
+
+          <div className="mt-7 rounded-2xl border border-white/10 bg-[#090D16] p-5 text-left space-y-2 text-xs sm:text-sm text-slate-300">
+            <p className="font-semibold text-white">Attended the event?</p>
+            <p>
+              Checked-in attendees can verify their Pass ID or registered Email
+              to share event feedback and immediately download their Certificate
+              of Participation.
+            </p>
+          </div>
+
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <a
+              href="/feedback"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#FF9900] to-[#FF9F1C] px-7 py-3 text-sm font-bold text-[#090D16] shadow-lg transition-transform hover:scale-[1.02]"
+            >
+              <Award className="h-4 w-4" />
+              <span>Feedback &amp; Claim Certificate</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+
+            <a
+              href="/ticket"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              <Ticket className="h-4 w-4 text-aws-blue" />
+              <span>Pass Lookup</span>
+            </a>
+          </div>
+        </div>
       </main>
 
       {/* Footer */}
@@ -84,4 +134,3 @@ export const RegistrationPage: React.FC<RegistrationPageProps> = ({
     </div>
   );
 };
-

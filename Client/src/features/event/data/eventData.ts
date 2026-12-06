@@ -8,7 +8,7 @@ export const EVENT_DETAILS = {
   organizers: [
     {
       name: 'Soham Chaudhari',
-      role: 'Organizer (SBG Lead)',
+      role: 'AWS Student Builder Group Dhule (Leader)',
       phone: '9834382337',
       phoneFormatted: '+91 98343 82337',
       image: '/team/team-01.png'
@@ -153,18 +153,6 @@ export const SPEAKERS: Speaker[] = [
     linkedin: 'https://www.linkedin.com/in/abhitnc/',
     accent: '#3FB1FF',
     image: '/speakers/Abhishek-Maurya.jpeg'
-  },
-  {
-    id: 'speaker-2',
-    name: 'To Be Announced',
-    role: 'Industry Leader & Cloud Expert',
-    organization: 'Announcing Soon',
-    bio: 'We are locking in another industry leader to guide and inspire student builders during our watch and build sessions. Stay tuned for the official reveal!',
-    topic: 'Keynote Cloud Session & Technical Deep Dive',
-    avatarSeed: 'TBA',
-    tags: ['Keynote Speaker', 'Industry Mentor', 'Announcing Soon'],
-    accent: '#FF57E8',
-    isAnnouncingSoon: true
   }
 ];
 
@@ -177,8 +165,8 @@ export const FAQS: FAQItem[] = [
   },
   {
     id: 'faq-2',
-    question: 'What is the entry fee for the event?',
-    answer: 'IT IS ABSOLUTELY FREE! ZERO RUPEES! Your pass to an incredible tech experience includes AWS re:Invent keynote screening, hands on technical masterclasses, delicious lunch, community networking, and exclusive AWS swag. All you need to do is register, get your confirmation, and show up ready to LEVEL UP!'
+    question: 'What was the entry fee for the event?',
+    answer: 'IT WAS ABSOLUTELY FREE! ZERO RUPEES! The verified pass included AWS re:Invent keynote screening, the technical session by Abhishek Maurya, buffet lunch, community networking, participation certificates, and exclusive AWS swag.'
   },
   {
     id: 'faq-3',
@@ -197,8 +185,8 @@ export const FAQS: FAQItem[] = [
   },
   {
     id: 'faq-6',
-    question: 'How will I know if my registration is confirmed?',
-    answer: 'Because seats are strictly limited (300 capacity) and we are receiving a very high number of responses along with 100+ emails and calls, our team personally reviews every application and confirms selected attendees by phone call along with sending an official confirmation email containing your verified Digital Ticket Pass (riv-26-XXXX) and personal QR code. Please be patient, keep your phone reachable, and thank you for your support!'
+    question: 'How do I check my event pass or claim my certificate?',
+    answer: 'Registrations are now closed following the conclusion of the event on 04 December 2026. You can look up your Digital Ticket Pass (riv-26-XXXX) at /ticket, and checked-in attendees can verify attendance at /feedback to submit feedback and unlock their official Certificate of Participation.'
   },
   {
     id: 'faq-7',
@@ -227,13 +215,13 @@ export const FAQS: FAQItem[] = [
   },
   {
     id: 'faq-12',
-    question: 'Can I register on the spot at the venue?',
-    answer: 'DON’T GAMBLE WITH YOUR SPOT! The event has a maximum auditorium capacity of 300 attendees. Food and event arrangements are planned according to confirmed registrations, so walk in entry is NOT guaranteed. Register online, get your confirmation, secure your QR pass, and avoid the last minute disappointment. Limited seats, unlimited opportunities. Make sure you are on the list!'
+    question: 'Are registrations still open?',
+    answer: 'AWS re:Invent Watch & Build Party Dhule 2026 officially concluded on 04 December 2026 and registrations are now closed. Checked-in attendees can share event feedback and download their  Certificate of Participation on the /feedback portal.'
   },
   {
     id: 'faq-13',
     question: 'How can I contact the organizing team if I need help?',
-    answer: 'Due to limited seats and an overwhelming response, we are receiving 100+ emails and calls every day. Please be patient and avoid repeat calls or emails just for confirmation status — our team is reviewing every request and confirming attendees directly by phone call! Thank you for your support. For urgent queries, reach out at info@reinvent.awssbgdhule.in or connect with our leads: Soham Chaudhari (+91 98343 82337) or Saurabh Rajput (+91 98909 91510).'
+    answer: 'For pass lookup, feedback, or certificate support, reach out at info@reinvent.awssbgdhule.in or connect with our leads: Soham Chaudhari (+91 98343 82337) or Saurabh Rajput (+91 98909 91510).'
   }
 ];
 
@@ -299,8 +287,8 @@ export const EVENT_BENEFITS: EventBenefit[] = [
 export const CREW: TeamMember[] = [
   {
     name: "Soham Chaudhari",
-    role: "AWS Cloud Club Captain",
-    description: "AWS Cloud Club Captain leading the community and driving cloud innovation at SVKM IOT Dhule.",
+    role: "AWS Student Builder Group Dhule (Leader)",
+    description: "AWS Student Builder Group Dhule (Leader) leading the community and driving cloud innovation at SVKM IOT Dhule.",
     image: "/team/team-01.png",
     linkedin: "https://www.linkedin.com/in/soham-chaudhari-174b4b287/",
     github: "https://github.com/Soham156"

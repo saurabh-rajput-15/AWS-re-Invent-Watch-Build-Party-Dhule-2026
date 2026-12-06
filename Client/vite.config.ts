@@ -18,23 +18,37 @@ interface StaticRouteSeoConfig {
 const STATIC_ROUTES: StaticRouteSeoConfig[] = [
   {
     route: 'register',
-    title: 'Register for Pass · AWS re:Invent Watch & Build Party Dhule 2026',
-    itemName: 'Register for Free Pass · AWS re:Invent Dhule 2026',
+    title: 'Registrations Closed · AWS re:Invent Watch & Build Party Dhule 2026',
+    itemName: 'Registrations Closed · AWS re:Invent Dhule 2026',
     description:
-      'Register for a free verified community pass for AWS re:Invent Watch & Build Party Dhule 2026. Free entry includes keynote screenings, Multi-Agent AI workflows session on AWS, buffet lunch, and official AWS swag at Hotel Anand Regency Riverfront on 04 December 2026.',
-    breadcrumbName: 'Register for Free Pass',
+      'AWS re:Invent Watch & Build Party Dhule 2026 concluded on 04 December 2026. Registrations are closed. Checked-in attendees can share feedback and claim their certificate.',
+    breadcrumbName: 'Registrations Closed',
+    noscriptHtml: `<article id="seo-crawl-shell" style="max-width: 900px; margin: 0 auto; padding: 40px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #F3F4F6;">
+        <header>
+          <p style="color: #FF9F1C; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px;">Event Concluded · AWS Student Builder Group Dhule</p>
+          <h1 style="font-size: 2.25rem; font-weight: 900; line-height: 1.1; margin: 0 0 16px 0; color: #FFFFFF;">Registrations Are Closed — AWS re:Invent Dhule 2026</h1>
+          <p style="font-size: 1.05rem; color: #CBD5E1; line-height: 1.6; margin: 0 0 24px 0;">AWS re:Invent Watch &amp; Build Party Dhule 2026 concluded on Friday, 04 December 2026 at Hotel Anand Regency Riverfront, Dhule. Attended the event? Submit your feedback to download your Certificate of Participation.</p>
+        </header>
+        <nav style="margin-top: 32px; border-top: 1px solid #1E293B; padding-top: 20px; font-size: 0.9rem;">
+          <a href="/feedback" style="color: #FF9F1C; text-decoration: underline; margin-right: 20px;">Submit Feedback &amp; Claim Certificate</a>
+          <a href="/" style="color: #3FB1FF; text-decoration: underline; margin-right: 20px;">&larr; Back to Event Home</a>
+          <a href="/codeofconduct" style="color: #3FB1FF; text-decoration: underline;">Code of Conduct &amp; Terms</a>
+        </nav>
+      </article>`,
+  },
+  {
+    route: 'feedback',
+    title: 'Feedback & Certificate · AWS re:Invent Watch & Build Party Dhule 2026',
+    itemName: 'Post-Event Feedback & Certificate · AWS re:Invent Dhule 2026',
+    description:
+      'Share post-event feedback for AWS re:Invent Watch & Build Party Dhule 2026 and unlock your verified Certificate of Participation.',
+    breadcrumbName: 'Feedback & Certificate',
     noscriptHtml: `<article id="seo-crawl-shell" style="max-width: 900px; margin: 0 auto; padding: 40px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #F3F4F6;">
         <header>
           <p style="color: #3FB1FF; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px;">AWS Student Builder Group · Dhule</p>
-          <h1 style="font-size: 2.25rem; font-weight: 900; line-height: 1.1; margin: 0 0 16px 0; color: #FFFFFF;">Register for Free Community Pass — AWS re:Invent Dhule 2026</h1>
-          <p style="font-size: 1.05rem; color: #CBD5E1; line-height: 1.6; margin: 0 0 24px 0;">Claim your free verified digital entry pass for AWS re:Invent Watch &amp; Build Party Dhule 2026 on Friday, 04 December 2026 (09:00 AM – 04:00 PM IST) at Hotel Anand Regency Riverfront, Dhule.</p>
+          <h1 style="font-size: 2.25rem; font-weight: 900; line-height: 1.1; margin: 0 0 16px 0; color: #FFFFFF;">Event Feedback &amp; Certificate — AWS re:Invent Dhule 2026</h1>
+          <p style="font-size: 1.05rem; color: #CBD5E1; line-height: 1.6; margin: 0 0 24px 0;">Checked-in attendees of AWS re:Invent Watch &amp; Build Party Dhule 2026 can verify their Pass ID or registered email, submit feedback, and download their official Certificate of Participation.</p>
         </header>
-        <section style="margin: 24px 0; padding: 22px; background: #0E1526; border: 1px solid #1E293B; border-radius: 12px; line-height: 1.6;">
-          <h2 style="color: #3FB1FF; font-size: 1.25rem; margin-top: 0;">3-Step Registration Process</h2>
-          <p><strong>1. RSVP on AWS Builder Center:</strong> Register on the official <a href="https://builder.aws.com/connect/event/c8a38d77-8262-34c4-b744-ea8dfb7b35a6" style="color: #3FB1FF; text-decoration: underline;">AWS Builder Center Event Page</a> using your Builder ID alias.</p>
-          <p><strong>2. Submit Your Local Pass Request:</strong> Enter your AWS Builder ID, college/organization, phone number, and email for manual organizer verification.</p>
-          <p><strong>3. Manual Review &amp; Confirmation Call:</strong> Seats are limited (300 capacity). Our organizing team reviews every submission and confirms selected attendees by phone call and email with a QR entry pass.</p>
-        </section>
         <nav style="margin-top: 32px; border-top: 1px solid #1E293B; padding-top: 20px; font-size: 0.9rem;">
           <a href="/" style="color: #3FB1FF; text-decoration: underline; margin-right: 20px;">&larr; Back to Event Home</a>
           <a href="/codeofconduct" style="color: #3FB1FF; text-decoration: underline;">Code of Conduct &amp; Terms</a>
@@ -61,7 +75,7 @@ const STATIC_ROUTES: StaticRouteSeoConfig[] = [
         </section>
         <nav style="margin-top: 32px; border-top: 1px solid #1E293B; padding-top: 20px; font-size: 0.9rem;">
           <a href="/" style="color: #3FB1FF; text-decoration: underline; margin-right: 20px;">&larr; Back to Event Home</a>
-          <a href="/register" style="color: #3FB1FF; text-decoration: underline;">Register for Free Pass</a>
+          <a href="/feedback" style="color: #FF9F1C; text-decoration: underline;">Feedback &amp; Certificate</a>
         </nav>
       </article>`,
   },

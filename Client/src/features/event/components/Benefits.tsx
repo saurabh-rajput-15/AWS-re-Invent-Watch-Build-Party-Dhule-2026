@@ -17,7 +17,7 @@ interface BenefitsProps {
   onScrollToRegister?: () => void;
 }
 
-export const Benefits: React.FC<BenefitsProps> = ({ onScrollToRegister }) => {
+export const Benefits: React.FC<BenefitsProps> = () => {
   const getIcon = (id: string) => {
     switch (id) {
       case 'lunch':
@@ -163,25 +163,19 @@ export const Benefits: React.FC<BenefitsProps> = ({ onScrollToRegister }) => {
                 <span>100% Free for Confirmed Attendees</span>
               </div>
               <h4 className="text-xl sm:text-2xl font-bold text-white">
-                All 7 benefits are completely complimentary.
+                All 7 benefits were completely complimentary for attendees.
               </h4>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Lunch at Hotel Anand Regency, official AWS merchandise, vouchers, and keynote sessions are fully covered. Reserve your verified pass before seats fill up.
+                Lunch at Hotel Anand Regency, official AWS merchandise, keynote sessions, and participation certificates were fully covered. Attended the event? Claim your certificate below!
               </p>
             </div>
 
             <div className="shrink-0">
               <a
-                href="/register"
-                onClick={(e) => {
-                  if (onScrollToRegister && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                    e.preventDefault();
-                    onScrollToRegister();
-                  }
-                }}
+                href="/feedback"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-aws-orange hover:bg-[#ffaa33] px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-aws-orange/20 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer"
               >
-                <span>Claim Your Pass</span>
+                <span>Submit Feedback &amp; Certificate</span>
                 <ArrowRight className="h-4 w-4" />
               </a>
             </div>

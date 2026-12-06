@@ -29,6 +29,10 @@
       "destination": "/register/index.html"
     },
     {
+      "source": "/feedback",
+      "destination": "/feedback/index.html"
+    },
+    {
       "source": "/codeofconduct",
       "destination": "/codeofconduct/index.html"
     },

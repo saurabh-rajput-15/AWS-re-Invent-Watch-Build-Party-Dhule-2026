@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linkedin, Github, Sparkles, Terminal } from 'lucide-react';
+import { Linkedin, Github, Terminal } from 'lucide-react';
 import { SPEAKERS } from '../data/eventData';
 
 export const Speakers: React.FC = () => {
@@ -7,22 +7,22 @@ export const Speakers: React.FC = () => {
     <section id="speakers" className="relative py-16 md:py-24 border-b border-slate-800/80 bg-[#090D16]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-aws-magenta">
-            <span>04 · Mentors &amp; Speakers</span>
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="inline-flex items-center justify-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-aws-magenta">
+            <span>04 · Keynote Speaker</span>
             <span aria-hidden="true" className="text-slate-600">·</span>
-            <span>Cloud Practitioners</span>
+            <span>Cloud Practitioner</span>
           </div>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Learn from those who <span className="text-aws-magenta">build and ship.</span>
+            Learn from who <span className="text-aws-magenta">builds and ships.</span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-            Our sessions and afternoon build sprint are guided by AWS Community Builders, college faculty advisors, and experienced solutions architects ready to help you navigate cloud architectures.
+            Our keynote technical session was led by an AWS Community Builder and Senior Cloud Engineer guiding builders through multi-agent cloud architectures on AWS.
           </p>
         </div>
 
         {/* Speakers Grid */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6 sm:gap-8">
+        <div className="mt-12 grid grid-cols-1 max-w-xl mx-auto gap-6 sm:gap-8">
           {SPEAKERS.map((speaker) => {
             const initials = speaker.name
               .split(' ')
@@ -33,11 +33,7 @@ export const Speakers: React.FC = () => {
             return (
               <div
                 key={speaker.id}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border ${
-                  speaker.isAnnouncingSoon
-                    ? 'border-dashed border-slate-700/80 bg-[#0E1526]/50'
-                    : 'border-slate-800 bg-[#0E1526]/85'
-                } p-5 sm:p-6 shadow-2xl transition-all duration-300 hover:border-slate-600 hover:bg-[#0E1526] hover:-translate-y-1`}
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800 bg-[#0E1526]/85 p-5 sm:p-6 shadow-2xl transition-all duration-300 hover:border-slate-600 hover:bg-[#0E1526] hover:-translate-y-1"
               >
                 {/* Accent top stripe */}
                 <div
@@ -48,72 +44,39 @@ export const Speakers: React.FC = () => {
                 <div className="space-y-5">
                   {/* Speaker Profile Photo in 5:4 Portrait Ratio (scaled down with max-width) */}
                   <div className="relative w-full max-w-70 sm:max-w-75 mx-auto aspect-4/5 overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-inner group-hover:border-slate-500/80 transition-colors">
-                    {speaker.image ? (
-                      <>
-                        <img
-                          src={speaker.image}
-                          alt={`${speaker.name}${speaker.role ? ` — ${speaker.role}` : ''}${speaker.organization ? `, ${speaker.organization}` : ''} — AWS re:Invent Dhule 2026`}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                            const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
-                            if (fallback) fallback.style.display = 'flex';
-                          }}
-                        />
-                        <div
-                          className="hidden h-full w-full items-center justify-center font-bold font-mono text-5xl shadow-inner"
-                          style={{
-                            backgroundColor: `${speaker.accent}20`,
-                            color: speaker.accent,
-                          }}
-                        >
-                          {initials}
-                        </div>
-                      </>
-                    ) : (
-                      <div
-                        className="flex h-full w-full flex-col items-center justify-center p-6 text-center relative overflow-hidden"
-                        style={{
-                          backgroundColor: `${speaker.accent}0d`,
+                    {speaker.image && (
+                      <img
+                        src={speaker.image}
+                        alt={`${speaker.name}${speaker.role ? ` — ${speaker.role}` : ''}${speaker.organization ? `, ${speaker.organization}` : ''} — AWS re:Invent Dhule 2026`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-[center_18%] transition-transform duration-700 ease-out group-hover:scale-105"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
+                          if (fallback) fallback.style.display = 'flex';
                         }}
-                      >
-                        {/* Ambient glow in background */}
-                        <div
-                          className="absolute w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-20"
-                          style={{ backgroundColor: speaker.accent }}
-                        />
-                        <div className="relative z-10 flex flex-col items-center gap-3">
-                          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-black/40 border border-aws-magenta/30 shadow-lg">
-                            <Sparkles className="h-8 w-8 text-aws-magenta animate-pulse" />
-                          </div>
-                          <span className="text-sm font-mono font-bold tracking-widest uppercase text-slate-300">
-                            Second Speaker
-                          </span>
-                          <span className="text-xs text-slate-400 font-mono">
-                            Keynote Speaker · Announcing Soon
-                          </span>
-                        </div>
-                      </div>
+                      />
                     )}
+                    <div
+                      className={`${speaker.image ? 'hidden' : 'flex'} h-full w-full items-center justify-center font-bold font-mono text-5xl shadow-inner`}
+                      style={{
+                        backgroundColor: `${speaker.accent}20`,
+                        color: speaker.accent,
+                      }}
+                    >
+                      {initials}
+                    </div>
 
                     {/* Gradient bottom scrim to ease transition into text */}
                     <div className="absolute inset-0 bg-linear-to-t from-[#0E1526] via-[#0E1526]/15 to-transparent pointer-events-none" />
 
                     {/* Status Badge in Top-Left */}
                     <div className="absolute top-3.5 left-3.5 z-10">
-                      {speaker.isAnnouncingSoon ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-aws-magenta/20 backdrop-blur-md border border-aws-magenta/40 px-3 py-1 text-[11px] font-mono font-bold text-aws-magenta tracking-wide shadow-md animate-pulse">
-                          <Sparkles className="h-3 w-3" />
-                          <span>Announcing Soon</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-aws-green/20 backdrop-blur-md border border-aws-green/40 px-3 py-1 text-[11px] font-mono font-bold text-aws-green tracking-wide shadow-md">
-                          <span className="h-2 w-2 rounded-full bg-aws-green animate-ping" />
-                          <span>Confirmed Speaker</span>
-                        </span>
-                      )}
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-aws-green/20 backdrop-blur-md border border-aws-green/40 px-3 py-1 text-[11px] font-mono font-bold text-aws-green tracking-wide shadow-md">
+                        <span className="h-2 w-2 rounded-full bg-aws-green" />
+                        <span>Keynote Speaker</span>
+                      </span>
                     </div>
 
                     {/* Social Links in Top-Right */}

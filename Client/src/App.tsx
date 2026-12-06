@@ -3,6 +3,7 @@ import { ArrowUp } from "lucide-react";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./features/event/components/Hero";
 import { Ticker } from "./features/event/components/Ticker";
+import { ThankYou } from "./features/event/components/ThankYou";
 import { About } from "./features/event/components/About";
 import { Benefits } from "./features/event/components/Benefits";
 import { Agenda } from "./features/event/components/Agenda";
@@ -29,6 +30,11 @@ const TicketPassPage = lazy(() =>
 const CodeOfConductPage = lazy(() =>
   import("./features/event/components/CodeOfConductPage").then((m) => ({
     default: m.CodeOfConductPage,
+  })),
+);
+const FeedbackPage = lazy(() =>
+  import("./features/feedback/components/FeedbackPage").then((m) => ({
+    default: m.FeedbackPage,
   })),
 );
 const AdminPortalPage = lazy(() =>
@@ -58,6 +64,7 @@ type AppRoute =
   | "codeofconduct"
   | "admin"
   | "register"
+  | "feedback"
   | "scanner"
   | "ticket";
 
@@ -144,6 +151,10 @@ const detectRoute = (
     h === "#/code-of-conduct"
   ) {
     return { route: "codeofconduct" };
+  }
+
+  if (p === "/feedback" || h === "#feedback" || h === "#/feedback") {
+    return { route: "feedback" };
   }
 
   if (p === "/register" || h === "#register" || h === "#/register") {
@@ -256,14 +267,21 @@ export default function App() {
         applyIndexableSeo(
           `${BASE}/`,
           "AWS re:Invent Dhule 2026 | Watch & Build Party · AWS Student Builder Group",
-          "AWS re:Invent Dhule 2026: Official Watch & Build Party in Dhule, Maharashtra on Friday, 04 December 2026 at Hotel Anand Regency Riverfront. Free registration, keynote screenings, Multi-Agent Systems on AWS session by Abhishek Maurya, live Kahoot battles, lunch, and official AWS swags.",
+          "AWS re:Invent Dhule 2026: Official Watch & Build Party concluded on Friday, 04 December 2026 at Hotel Anand Regency Riverfront. Featuring keynote screenings, Multi-Agent Systems on AWS session by Abhishek Maurya, live Kahoot battles, buffet lunch, and post-event certificates.",
         );
         break;
       case "register":
         applyIndexableSeo(
           `${BASE}/register`,
-          "Register for Pass · AWS re:Invent Watch & Build Party Dhule 2026",
-          "Register for a free verified community pass for AWS re:Invent Watch & Build Party Dhule 2026. Free entry includes keynote screenings, Multi-Agent AI workflows session on AWS, buffet lunch, and official AWS swag at Hotel Anand Regency Riverfront on 04 December 2026.",
+          "Registrations Closed · AWS re:Invent Watch & Build Party Dhule 2026",
+          "AWS re:Invent Watch & Build Party Dhule 2026 concluded on 04 December 2026. Registrations are closed. Checked-in attendees can submit feedback and claim their certificate.",
+        );
+        break;
+      case "feedback":
+        applyIndexableSeo(
+          `${BASE}/feedback`,
+          "Feedback & Certificate · AWS re:Invent Watch & Build Party Dhule 2026",
+          "Share your post-event feedback for AWS re:Invent Watch & Build Party Dhule 2026 and unlock your verified Certificate of Participation.",
         );
         break;
       case "codeofconduct":
@@ -329,6 +347,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const navigateToFeedback = () => {
+    if (window.location.pathname !== "/feedback" || window.location.search) {
+      window.history.pushState({}, "", "/feedback");
+    }
+    setRouteState({ route: "feedback" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const navigateToScanner = () => {
     if (window.location.pathname !== "/scanner") {
       window.history.pushState({}, "", "/scanner");
@@ -378,6 +404,13 @@ export default function App() {
       } else if (href === "/codeofconduct" || href === "/code-of-conduct") {
         e.preventDefault();
         navigateToCodeOfConduct();
+      } else if (
+        href === "/feedback" ||
+        href === "#feedback" ||
+        href === "#/feedback"
+      ) {
+        e.preventDefault();
+        navigateToFeedback();
       } else if (
         href === "/register" ||
         href === "#register" ||
@@ -476,7 +509,16 @@ export default function App() {
     );
   }
 
-  // Dedicated /register Route
+  // Dedicated /feedback Route (Post-Event Feedback &  Certificate)
+  if (currentRoute === "feedback") {
+    return (
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <FeedbackPage onBack={navigateToHome} />
+      </Suspense>
+    );
+  }
+
+  // Dedicated /register Route (Event Concluded / Registrations Closed)
   if (currentRoute === "register") {
     return (
       <Suspense fallback={<RouteLoadingFallback />}>
@@ -538,6 +580,8 @@ export default function App() {
         <Hero onScrollToRegister={navigateToRegister} />
 
         <Ticker />
+
+        <ThankYou />
 
         <About />
 

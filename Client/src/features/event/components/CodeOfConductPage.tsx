@@ -16,12 +16,11 @@ import { EVENT_DETAILS } from '../data/eventData';
 
 interface CodeOfConductPageProps {
   onNavigateHome: () => void;
-  onScrollToRegister: () => void;
+  onScrollToRegister?: () => void;
 }
 
 export const CodeOfConductPage: React.FC<CodeOfConductPageProps> = ({
   onNavigateHome,
-  onScrollToRegister
 }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -69,16 +68,10 @@ export const CodeOfConductPage: React.FC<CodeOfConductPageProps> = ({
           </a>
 
           <a
-            href="/register"
-            onClick={(e) => {
-              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                e.preventDefault();
-                onScrollToRegister();
-              }
-            }}
-            className="rounded-full bg-linear-to-r from-aws-purple to-aws-blue px-4 sm:px-5 py-2 text-xs font-bold text-[#0E131A] shadow-md shadow-aws-purple/20 hover:opacity-95 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            href="/feedback"
+            className="rounded-full bg-linear-to-r from-aws-orange to-aws-magenta px-4 sm:px-5 py-2 text-xs font-bold text-[#0E131A] shadow-md shadow-aws-orange/20 hover:opacity-95 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
           >
-            <span>Register →</span>
+            <span>Feedback &amp; Certificate →</span>
           </a>
         </div>
       </header>
@@ -320,12 +313,12 @@ export const CodeOfConductPage: React.FC<CodeOfConductPageProps> = ({
               <span>Return to Event Homepage</span>
             </button>
 
-            <button
-              onClick={onScrollToRegister}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-aws-purple to-aws-blue hover:opacity-95 px-8 py-3 text-xs sm:text-sm font-bold text-[#0E131A] shadow-lg shadow-aws-purple/20 transition-all cursor-pointer"
+            <a
+              href="/feedback"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-aws-orange to-aws-magenta hover:opacity-95 px-8 py-3 text-xs sm:text-sm font-bold text-[#0E131A] shadow-lg shadow-aws-orange/20 transition-all cursor-pointer"
             >
-              <span>Proceed to Registration →</span>
-            </button>
+              <span>Submit Feedback &amp; Certificate →</span>
+            </a>
           </div>
 
         </div>

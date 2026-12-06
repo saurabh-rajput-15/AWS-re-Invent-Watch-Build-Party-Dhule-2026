@@ -1,22 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronRight } from "lucide-react";
 import { gsap } from "gsap";
-import { EVENT_DETAILS } from "../features/event/data/eventData";
 
 interface NavbarProps {
-  onScrollToRegister: () => void;
+  onScrollToRegister?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onScrollToRegister }) => {
+export const Navbar: React.FC<NavbarProps> = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isRendered, setIsRendered] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [countdown, setCountdown] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
 
   const navPillRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
@@ -60,27 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onScrollToRegister }) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // 3. Countdown timer logic
-  useEffect(() => {
-    const update = () => {
-      const now = Date.now();
-      const target = EVENT_DETAILS.startTimestamp;
-      const diff = Math.max(0, target - now);
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      setCountdown({ days, hours, minutes, seconds });
-    };
-
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // 4. Smooth GSAP Open / Close Animation for Mobile Menu
+  // 3. Smooth GSAP Open / Close Animation for Mobile Menu
   const openMobileMenu = () => {
     if (isClosingRef.current) return;
     setIsRendered(true);
@@ -262,48 +235,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onScrollToRegister }) => {
             >
               FAQ
             </a>
+            <a
+              href="/feedback"
+              className="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-aws-orange hover:bg-white/10 hover:text-white transition-all"
+            >
+              Feedback
+            </a>
           </nav>
-
-          {/* Center-Right: Open Countdown */}
-          <div className="hidden md:flex items-start gap-1.5 xl:gap-2 shrink-0">
-            <CountdownUnit value={countdown.days} label="DAYS" />
-            <span
-              aria-hidden="true"
-              className="pt-0.5 text-slate-500 font-mono text-sm select-none"
-            >
-              :
-            </span>
-            <CountdownUnit value={countdown.hours} label="HOURS" />
-            <span
-              aria-hidden="true"
-              className="pt-0.5 text-slate-500 font-mono text-sm select-none"
-            >
-              :
-            </span>
-            <CountdownUnit value={countdown.minutes} label="MINS" />
-            <span
-              aria-hidden="true"
-              className="pt-0.5 text-slate-500 font-mono text-sm select-none"
-            >
-              :
-            </span>
-            <CountdownUnit value={countdown.seconds} label="SECS" />
-          </div>
 
           {/* Far Right: Primary Action Pill & Mobile Toggle */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <a
-              href="/register"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                  e.preventDefault();
-                  onScrollToRegister();
-                }
-              }}
+              href="/feedback"
               className="relative p-[1.5px] rounded-full bg-linear-to-r from-aws-blue via-aws-magenta to-aws-orange transition-all hover:scale-105 active:scale-95 shadow-lg shadow-aws-magenta/20 cursor-pointer"
             >
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0C1222]/90 hover:bg-[#0C1222]/70 px-4 py-1.5 sm:px-5 sm:py-2 text-xs font-bold text-white transition-all whitespace-nowrap">
-                <span>Register</span>
+                <span>Certificate</span>
                 <span aria-hidden="true">→</span>
               </span>
             </a>
@@ -334,38 +281,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onScrollToRegister }) => {
           className="mx-auto max-w-7xl pt-2 lg:hidden pointer-events-auto relative z-50"
         >
           <div className="rounded-3xl border border-white/10 bg-[#0B1120] p-4 sm:p-5 shadow-2xl shadow-black/90 max-h-[calc(100dvh-5.5rem)] overflow-y-auto">
-            {/* Mobile Counter Card */}
-            <div className="mobile-nav-item mb-3 rounded-2xl bg-white/[0.03] border border-white/5 p-3 flex flex-col items-center justify-center gap-1.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-aws-blue">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-aws-blue animate-pulse" />
-                Event Starts In
-              </div>
-              <div className="flex items-start justify-center gap-3 pt-1">
-                <CountdownUnit value={countdown.days} label="DAYS" />
-                <span
-                  aria-hidden="true"
-                  className="pt-0.5 text-slate-500 font-mono text-sm select-none"
-                >
-                  :
-                </span>
-                <CountdownUnit value={countdown.hours} label="HOURS" />
-                <span
-                  aria-hidden="true"
-                  className="pt-0.5 text-slate-500 font-mono text-sm select-none"
-                >
-                  :
-                </span>
-                <CountdownUnit value={countdown.minutes} label="MINS" />
-                <span
-                  aria-hidden="true"
-                  className="pt-0.5 text-slate-500 font-mono text-sm select-none"
-                >
-                  :
-                </span>
-                <CountdownUnit value={countdown.seconds} label="SECS" />
-              </div>
-            </div>
-
             {/* Mobile Navigation Links */}
             <nav className="flex flex-col space-y-1 text-sm font-medium">
               <a
@@ -449,16 +364,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onScrollToRegister }) => {
               {/* Action Button */}
               <div className="mobile-nav-item pt-2.5">
                 <a
-                  href="/register"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                      e.preventDefault();
-                      closeMobileMenu(() => onScrollToRegister());
-                    }
-                  }}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-aws-purple via-aws-magenta to-aws-blue py-3.5 text-center text-sm font-bold text-black shadow-lg shadow-aws-purple/20 transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
+                  href="/feedback"
+                  onClick={() => closeMobileMenu()}
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-aws-purple via-aws-magenta to-aws-orange py-3.5 text-center text-sm font-bold text-black shadow-lg shadow-aws-purple/20 transition-all hover:opacity-95 active:scale-[0.98] cursor-pointer"
                 >
-                  <span>Register for Free Pass</span>
+                  <span>Feedback &amp; Claim Certificate</span>
                   <span aria-hidden="true">→</span>
                 </a>
               </div>
@@ -467,67 +377,5 @@ export const Navbar: React.FC<NavbarProps> = ({ onScrollToRegister }) => {
         </div>
       )}
     </header>
-  );
-};
-
-// Digits 0 to 9 for vertical rolling animation
-const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-
-interface CountdownUnitProps {
-  value: number;
-  label: string;
-}
-
-const CountdownUnit: React.FC<CountdownUnitProps> = ({ value, label }) => {
-  const safeVal = Math.max(0, value);
-  const tens = Math.floor(safeVal / 10) % 10;
-  const ones = safeVal % 10;
-
-  return (
-    <div
-      aria-label={`${safeVal} ${label.toLowerCase()}`}
-      className="flex min-w-8 sm:min-w-9 flex-col items-center gap-0.5 select-none"
-    >
-      {/* Rolling Digits Pair */}
-      <div aria-hidden="true" className="flex items-center">
-        <RollingNum digit={tens} />
-        <RollingNum digit={ones} />
-      </div>
-
-      {/* Micro Label */}
-      <span
-        aria-hidden="true"
-        className="text-[8px] font-mono font-medium text-slate-400 tracking-[0.12em] uppercase"
-      >
-        {label}
-      </span>
-    </div>
-  );
-};
-
-interface RollingNumProps {
-  digit: number;
-}
-
-const RollingNum: React.FC<RollingNumProps> = ({ digit }) => {
-  return (
-    <div className="relative h-6 w-3 sm:h-[26px] sm:w-[13px] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]">
-      {/* Rolling digits column */}
-      <div
-        className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-        style={{
-          transform: `translateY(-${digit * 10}%)`,
-        }}
-      >
-        {DIGITS.map((num) => (
-          <div
-            key={num}
-            className="flex h-6 w-3 sm:h-[26px] sm:w-[13px] shrink-0 items-center justify-center font-mono text-lg sm:text-xl font-semibold text-white tabular-nums select-none"
-          >
-            {num}
-          </div>
-        ))}
-      </div>
-    </div>
   );
 };

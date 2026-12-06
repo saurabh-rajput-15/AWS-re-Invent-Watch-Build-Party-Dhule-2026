@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { EVENT_DETAILS } from '../data/eventData';
 
 interface HeroProps {
-  onScrollToRegister: () => void;
+  onScrollToRegister?: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onScrollToRegister }) => {
+export const Hero: React.FC<HeroProps> = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [statusText, setStatusText] = useState('26 days to go');
   const [progressWidth, setProgressWidth] = useState('18%');
@@ -103,25 +103,20 @@ export const Hero: React.FC<HeroProps> = ({ onScrollToRegister }) => {
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 sm:pt-2">
               <a
-                href="/register"
-                onClick={(e) => {
-                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                    e.preventDefault();
-                    onScrollToRegister();
-                  }
-                }}
-                className="inline-flex items-center justify-center rounded-full bg-aws-purple hover:bg-[#b873ff] px-7 sm:px-8 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-[#0E131A] shadow-lg shadow-aws-purple/25 transition-all active:scale-95 cursor-pointer"
+                href="/feedback"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#FF9900] via-[#FF57E8] to-[#AB5CFF] p-[1.5px] shadow-lg shadow-aws-orange/20 transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
               >
-                Register
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#090D16] hover:bg-[#111827] px-6 sm:px-7 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white transition-colors">
+                  <span>Feedback &amp; Certificate</span>
+                  <span aria-hidden="true" className="text-[#FF9900]">→</span>
+                </span>
               </a>
 
               <a
-                href={EVENT_DETAILS.calendarGoogleUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/ticket"
                 className="inline-flex items-center justify-center rounded-full border border-slate-700/80 bg-black/40 hover:bg-slate-800/80 hover:border-slate-500 backdrop-blur-md px-6 sm:px-7 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white transition-colors"
               >
-                Add to calendar
+                Pass Lookup
               </a>
             </div>
 

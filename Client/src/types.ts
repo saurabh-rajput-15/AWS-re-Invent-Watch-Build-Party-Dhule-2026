@@ -51,7 +51,6 @@ export interface Speaker {
   github?: string;
   accent: string;
   image?: string;
-  isAnnouncingSoon?: boolean;
 }
 
 export interface FAQItem {

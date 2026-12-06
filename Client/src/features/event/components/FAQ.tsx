@@ -24,7 +24,7 @@ export const FAQ: React.FC = () => {
               <span className="text-aws-magenta">Questions</span>
             </h2>
             <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-md pt-1">
-              Have questions about eligibility, team requirements, registration passes, or what to bring? Check our answers.
+              Have questions about passes, venue logistics, certificates, or post-event feedback? Check our answers.
             </p>
 
             {/* Quick Support Card */}
@@ -35,7 +35,7 @@ export const FAQ: React.FC = () => {
                   <span>Still have questions?</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                  Due to limited seats &amp; high response volume (100+ emails &amp; calls), our team is reviewing every request and confirming by call — thank you for your patience &amp; support!
+                  Need help with pass lookup, feedback submission, or downloading your Certificate of Participation? Contact our team below.
                 </p>
                 <a
                   href={`mailto:${EVENT_DETAILS.contactEmail}`}

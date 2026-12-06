@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Certificate of Participation – AWS re:Invent Dhule 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=IBM+Plex+Mono:wght@400;500&family=Mrs+Saint+Delafield&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000000;
+  --ink: #ffffff;
+  --mute: #a7a7ad;
+  --line: #2b2b30;
+  --orange: #ff6201;
+  --purple: #b052fe;
+  --green: #6fe751;
+  --pink: #ff4d8b;
+  --sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --cursive: "Great Vibes", "Brush Script MT", "Segoe Script", cursive;
+  --sign: "Mrs Saint Delafield", "Brush Script MT", "Segoe Script", cursive;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--sans);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow-x: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+#fit { margin: 0 auto; position: relative; }
+#cert {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 1131px;
+  transform-origin: 0 0;
+  background: #000000;
+  overflow: hidden;
+}
+#cert > * { position: absolute; }
+.hair { left: 0; width: 1600px; height: 1px; background: var(--line); }
+
+/* Header with Unchanged Official Logos & Enlarged SBG Logo (Consistent 96px Left/Right Margin) */
+.event-logo {
+  left: 96px;
+  top: 28px;
+  width: 276px;
+  height: 100px;
+  object-fit: contain;
+  object-position: left center;
+}
+.pill {
+  left: 602px;
+  top: 58px;
+  width: 396px;
+  height: 44px;
+  border: 1px solid #3a3a40;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 500 13.5px var(--mono);
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+.pill::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+.hostlab {
+  right: 96px;
+  top: 26px;
+  font: 500 11px var(--mono);
+  color: var(--mute);
+  letter-spacing: 0.08em;
+}
+.sbg-logo {
+  right: 96px;
+  top: 48px;
+  width: 416px;
+  height: 78px;
+  object-fit: contain;
+  object-position: right center;
+}
+
+/* Modular Corner Tile Artwork from /logo/Picture*.png */
+.tl-tiles, .br-tiles {
+  display: grid;
+  grid-auto-rows: 59px;
+  grid-auto-columns: 59px;
+  pointer-events: none;
+}
+.tl-tiles { left: 0; top: 152px; }
+.br-tiles { right: 36px; bottom: 0; }
+.tl-tiles img, .br-tiles img {
+  width: 59px;
+  height: 59px;
+  display: block;
+}
+
+/* Center Typography */
+.kick {
+  left: 0;
+  width: 1600px;
+  top: 214px;
+  text-align: center;
+  font: 500 18px var(--mono);
+  color: var(--green);
+  letter-spacing: 0.08em;
+}
+h1 {
+  left: 0;
+  width: 1600px;
+  top: 252px;
+  text-align: center;
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.bar {
+  left: 610px;
+  top: 326px;
+  width: 380px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff6201 0%, #ff4d8b 28%, #b052fe 54%, #3fb1ff 78%, #6fe751 100%);
+}
+.pres {
+  left: 0;
+  width: 1600px;
+  top: 366px;
+  text-align: center;
+  font: 400 17px var(--mono);
+  color: var(--mute);
+  letter-spacing: 0.08em;
+}
+.name {
+  left: 180px;
+  width: 1240px;
+  top: 404px;
+  text-align: center;
+  font-family: var(--cursive);
+  font-size: 72px;
+  font-weight: 400;
+  letter-spacing: 0.4px;
+  line-height: 1.18;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nl {
+  left: 400px;
+  width: 800px;
+  top: 498px;
+  height: 2px;
+  background: var(--pink);
+}
+.meta {
+  left: 120px;
+  width: 1360px;
+  top: 520px;
+  text-align: center;
+  font: 400 21px var(--mono);
+  color: #ffffff;
+}
+.meta s {
+  text-decoration: none;
+  color: var(--orange);
+  padding: 0 20px;
+}
+.rec {
+  left: 190px;
+  width: 1220px;
+  top: 572px;
+  text-align: center;
+  font-size: 21px;
+  line-height: 1.45;
+  color: #d6d6da;
+}
+.rec strong {
+  display: block;
+  font-size: 27px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 4px 0 8px;
+}
+.rec span {
+  display: block;
+  font-size: 20px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+.d2 { top: 738px; left: 96px; width: 1408px; }
+
+/* Signature (Cursive Soham Chaudhari + AWS Student Builder Group Dhule Leader) */
+.sig { left: 96px; top: 750px; width: 460px; }
+.sig .s {
+  font: 400 72px/0.95 var(--sign);
+  color: #ffffff;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #555555;
+  width: 368px;
+  white-space: nowrap;
+}
+.sig b {
+  display: block;
+  margin-top: 14px;
+  font: 700 18px var(--sans);
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+.sig small {
+  display: block;
+  margin-top: 7px;
+  font: 500 13.5px var(--mono);
+  color: var(--orange);
+}
+
+/* Verified 2x2 Mosaic Seal (/logo/Picture9, 12, 3, 6) */
+.seal { left: 739px; top: 756px; width: 122px; text-align: center; }
+.seal div { display: grid; grid-template-columns: 61px 61px; }
+.seal img { width: 61px; height: 61px; display: block; }
+.seal p {
+  white-space: nowrap;
+  width: 248px;
+  margin: 12px 0 0 -63px;
+  font: 500 13px var(--mono);
+  color: var(--green);
+  letter-spacing: 0.06em;
+}
+
+/* Certificate Verification Metadata */
+.cid {
+  right: 96px;
+  top: 754px;
+  text-align: right;
+  font: 400 12px var(--mono);
+  color: var(--mute);
+}
+.cid b {
+  display: block;
+  margin: 6px 0 18px;
+  font: 500 22px var(--mono);
+  color: var(--green);
+  letter-spacing: 0.04em;
+}
+.cid div { color: #ffffff; font-size: 15px; margin-top: 6px; }
+.cid div u { text-decoration: none; color: var(--orange); padding: 0 10px; }
+
+/* Bottom Sponsor & Verification Box (Centered to 1600px Page, enlarged for visibility) */
+.spons {
+  left: 236px;
+  top: 912px;
+  width: 1128px;
+  height: 150px;
+  border: 1.5px solid #4a4a54;
+  display: grid;
+  grid-template-columns: 1fr 1.16fr 1fr;
+}
+.spons > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  border-right: 1.5px solid #34343d;
+  padding: 16px 16px 14px;
+}
+.spons > div:last-child { border-right: 0; }
+.spons small {
+  display: block;
+  font: 500 12px/1 var(--mono);
+  color: #b8b8c2;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.sponsor-slot {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.sponsor-logo-hm { height: 72px; width: auto; max-width: 300px; object-fit: contain; display: block; }
+.sponsor-logo-arif { height: 92px; width: auto; max-width: 240px; object-fit: contain; display: block; }
+.mid b { font-size: 21px; font-weight: 700; color: #ffffff; }
+.mid code { font: 400 14px var(--mono); color: #b8b8c2; }
+
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html, body {
+    width: 297mm !important;
+    height: 210mm !important;
+    max-height: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #000000 !important;
+  }
+  #fit {
+    width: 297mm !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  #cert {
+    transform: scale(0.70157) !important;
+    transform-origin: top left !important;
+    left: 0 !important;
+    top: 0 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+</style>
+</head>
+<body>
+<div id="fit">
+  <main id="cert">
+    <!-- Top Header Hairline & Real Logos -->
+    <div class="hair" style="top:151px"></div>
+    <img class="event-logo" src="./AWS_reinvent-dark.png" alt="AWS re:Invent Dhule 2026">
+    <div class="pill">OFFICIAL VERIFIED CREDENTIAL • 2026</div>
+    <div class="hostlab">HOSTED BY</div>
+    <img class="sbg-logo" src="./AWS_Builder.png" alt="AWS Student Builder Group at SVKM IOT Dhule">
+
+    <!-- Top-Left Modular Block Staircase (/logo/Picture*.png) -->
+    <div class="tl-tiles" aria-hidden="true">
+      <img src="./logo/Picture8.png" alt="" style="grid-column:3;grid-row:1">
+      <img src="./logo/Picture5.png" alt="" style="grid-column:4;grid-row:1">
+      <img src="./logo/Picture2.png" alt="" style="grid-column:2;grid-row:2">
+      <img src="./logo/Picture6.png" alt="" style="grid-column:3;grid-row:2">
+      <img src="./logo/Picture10.png" alt="" style="grid-column:4;grid-row:2">
+      <img src="./logo/Picture1.png" alt="" style="grid-column:5;grid-row:2">
+      <img src="./logo/Picture9.png" alt="" style="grid-column:1;grid-row:3">
+      <img src="./logo/Picture4.png" alt="" style="grid-column:2;grid-row:3">
+      <img src="./logo/Picture3.png" alt="" style="grid-column:1;grid-row:4">
+      <img src="./logo/Picture11.png" alt="" style="grid-column:1;grid-row:5">
+    </div>
+
+    <!-- Bottom-Right Modular Block Staircase (/logo/Picture*.png) -->
+    <div class="br-tiles" aria-hidden="true">
+      <img src="./logo/Picture6.png" alt="" style="grid-column:2;grid-row:1">
+      <img src="./logo/Picture9.png" alt="" style="grid-column:3;grid-row:1">
+      <img src="./logo/Picture2.png" alt="" style="grid-column:2;grid-row:2">
+      <img src="./logo/Picture4.png" alt="" style="grid-column:3;grid-row:2">
+      <img src="./logo/Picture1.png" alt="" style="grid-column:1;grid-row:3">
+      <img src="./logo/Picture10.png" alt="" style="grid-column:2;grid-row:3">
+      <img src="./logo/Picture7.png" alt="" style="grid-column:3;grid-row:3">
+    </div>
+
+    <!-- Main Certificate Content -->
+    <div class="kick">AWS RE:INVENT WATCH &amp; BUILD PARTY • DHULE</div>
+    <h1>CERTIFICATE OF PARTICIPATION</h1>
+    <div class="bar"></div>
+
+    <div class="pres">THIS IS PROUDLY PRESENTED TO</div>
+    <div class="name" id="attendee-name">Saurabh Narayansing Girase</div>
+    <div class="nl"></div>
+    <div class="meta">
+      <span id="attendee-college">Dhule</span><s>•</s><span id="attendee-builder">Builder ID: @saurabhrajput</span>
+    </div>
+
+    <div class="rec">
+      In recognition of verified attendance and active participation at the
+      <strong>AWS re:Invent Watch &amp; Build Party Dhule 2026</strong>
+      <span>held on 04 December 2026 at Hotel Anand Regency Riverfront, featuring global AWS keynote screenings, the Multi-Agent Systems on AWS technical session by Abhishek Maurya, and community cloud challenges.</span>
+    </div>
+
+    <div class="hair d2"></div>
+
+    <!-- Cursive Signature Block -->
+    <div class="sig">
+      <div class="s">Soham Chaudhari</div>
+      <b>SOHAM CHAUDHARI</b>
+      <small>AWS Student Builder Group Dhule (Leader)</small>
+    </div>
+
+    <!-- Center Mosaic Verified Seal -->
+    <div class="seal">
+      <div>
+        <img src="./logo/Picture9.png" alt="">
+        <img src="./logo/Picture12.png" alt="">
+        <img src="./logo/Picture3.png" alt="">
+        <img src="./logo/Picture6.png" alt="">
+      </div>
+      <p>VERIFIED · 2026 · DHULE</p>
+    </div>
+
+    <!-- Credential ID & Issue Metadata -->
+    <div class="cid">
+      CERTIFICATE ID
+      <b id="cert-id">CERT-RIV-26-7023</b>
+      PASS ID • DATE ISSUED
+      <div>
+        <span id="pass-id">RIV-26-7023</span><u>•</u><span id="issued-date">06 December 2026</span>
+      </div>
+    </div>
+
+    <!-- Bottom Sponsor Strip with Real Unchanged Logos -->
+    <div class="spons">
+      <div>
+        <small>POWERED BY • TITLE SPONSOR</small>
+        <div class="sponsor-slot">
+          <img class="sponsor-logo-hm" src="./Hackmamba-white.png" alt="Hackmamba">
+        </div>
+      </div>
+      <div class="mid">
+        <small>EVENT PORTAL &amp; VERIFICATION</small>
+        <div class="sponsor-slot">
+          <b>AWS Student Builder Group Dhule</b>
+          <code>reinvent.awssbgdhule.in/feedback</code>
+        </div>
+      </div>
+      <div>
+        <small>COMMUNITY PARTNER</small>
+        <div class="sponsor-slot">
+          <img class="sponsor-logo-arif" src="./ARIF-white.png" alt="ARIF">
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var name = params.get("name");
+  var college = params.get("college");
+  var builder = params.get("builder");
+  var cert = params.get("cert");
+  var id = params.get("id");
+  var date = params.get("date");
+
+  function toTitleCaseName(str) {
+    var clean = String(str || "").trim().replace(/\s+/g, " ");
+    if (!clean) return "AWS Builder";
+    return clean.toLowerCase().replace(/(^|[\s.\-'])([a-z])/g, function (_, sep, ch) {
+      return sep + ch.toUpperCase();
+    });
+  }
+
+  var nameEl = document.getElementById("attendee-name");
+  if (name) {
+    var formattedName = toTitleCaseName(name);
+    nameEl.textContent = formattedName;
+    document.title = "Certificate of Participation – " + formattedName;
+    if (formattedName.length > 30) {
+      nameEl.style.fontSize = Math.max(42, Math.round(72 * (30 / formattedName.length))) + "px";
+    }
+  } else {
+    nameEl.textContent = toTitleCaseName(nameEl.textContent);
+  }
+  if (college) {
+    document.getElementById("attendee-college").textContent = college.trim();
+  }
+  if (builder) {
+    var cleanBuilder = builder.trim().replace(/^@+/, "");
+    document.getElementById("attendee-builder").textContent = "Builder ID: @" + cleanBuilder;
+  }
+  if (cert) {
+    document.getElementById("cert-id").textContent = cert.trim().toUpperCase();
+  }
+  if (id) {
+    document.getElementById("pass-id").textContent = id.trim().toUpperCase();
+  }
+  if (date) {
+    document.getElementById("issued-date").textContent = date.trim();
+  }
+
+  var fitBox = document.getElementById("fit");
+  var certEl = document.getElementById("cert");
+  function resize() {
+    var scale = Math.min(window.innerWidth / 1600, 1.6);
+    fitBox.style.width = 1600 * scale + "px";
+    fitBox.style.height = 1131 * scale + "px";
+    certEl.style.transform = "scale(" + scale + ")";
+  }
+  window.addEventListener("resize", resize);
+  resize();
+})();
+</script>
+</body>
+</html>

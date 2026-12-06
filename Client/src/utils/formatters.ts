@@ -27,3 +27,14 @@ export function getTelHref(phone?: string): string {
   if (!digits) return 'tel:';
   return digits.length === 10 ? `tel:+91${digits}` : `tel:+${digits}`;
 }
+
+/**
+ * Normalizes any name string to Title Case ("Aa Bb Cc"), regardless of original DB casing.
+ */
+export function formatTitleCaseName(name?: string, fallback = 'AWS Builder'): string {
+  const collapsed = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!collapsed) return fallback;
+  return collapsed
+    .toLowerCase()
+    .replace(/(^|[\s.\-'])([a-z])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+}

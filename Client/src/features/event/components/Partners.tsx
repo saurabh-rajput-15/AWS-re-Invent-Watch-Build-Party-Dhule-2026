@@ -112,7 +112,7 @@ export const Partners: React.FC = () => {
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Hackmamba is a developer marketing and technical content agency that helps developer tools and tech products scale adoption among engineers and AI agents. Backed by a global network of over 2,000 engineering-first creators, Hackmamba delivers deep technical content, documentation, and Developer Relations (DevRel) programs for leading platforms like Cloudinary, Auth0, Replit, and Appwrite.
+                  Hackmamba is a developer marketing agency for cloud, AI and infrastructure companies that want to acquire developers and builders. We help teams launch and grow through strategy, technical content, documentation, DevRel, paid media and champion campaigns. Since 2021, OpenRouter, Databricks, Mintlify, Cloudinary, Auth0 and 50+ other devtool companies have trusted us, and our programs have influenced over $400M in pipeline .
                 </p>
 
                 <div className="pt-1">
